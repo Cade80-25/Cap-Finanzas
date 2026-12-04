@@ -1,0 +1,15 @@
+{
+  "titulo": "Video 4 - Preguntas directas",
+  "grupos": [
+    [["¿Es una suscripción? No. Pagás una vez y es tuyo.", null]],
+    [["¿Necesitás internet? No: trabajás sin conexión.", "neg_dashboard.png"]],
+    [["¿Es difícil? Cargás un gasto en segundos.", "neg_transacciones.png"]],
+    [["¿Te equivocaste de modo? Cambiás cuando quieras.", "sim_presupuesto.png"],
+     ["Sin volver a pagar.", "neg_inventario.png"]],
+    [["¿Qué incluye Negocios?", "neg_facturacion.png"],
+     ["stock, personal, banca", "neg_banca.png"],
+     ["facturación, clientes e inteligencia", "neg_bi.png"]],
+    [["Simple USD 20 · Negocios USD 100", null]],
+    [["Visitá hoy capfinanzas.com", null]]
+  ]
+}

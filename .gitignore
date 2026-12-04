@@ -35,3 +35,15 @@ supabase/.temp/
 # Instaladores locales, no al repo
 *.exe
 release/
+
+# Reel build artifacts (intermediate)
+public/ads/__pycache__/
+public/ads/temp/
+public/ads/temp_pro/
+public/ads/audio/_voz_bruta.wav
+public/ads/audio/_voz_norm.wav
+public/ads/audio/_gap.wav
+public/ads/audio/_musica_ext.wav
+public/ads/test_norm.mp4
+public/ads/test_norm2.mp4
+latest.yml

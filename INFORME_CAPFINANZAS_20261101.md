@@ -774,4 +774,139 @@ instalador desde el landing daba 404. Corregido (commit `87e935b`).
 **Configuración completada. Los 8 pendientes quedan cerrados y verificados.**
 
 ---
-*Informe actualizado por Códice (Hermes Agent) — 2026-11-21 (UTC-3)*
+
+## 24. AUTO-UPDATE PIPELINE + ICONO BÚHO — 2026-11-23 (verificado en vivo)
+
+### 24.1 Resumen de estado final
+
+| Componente | Estado | Detalle |
+|------------|--------|---------|
+| **Repositorio GitHub** | ✅ Público | `Cade80-25/Cap-Finanzas` — requerido para CDN |
+| **Release v1.1.91** | ✅ Publicado | Tag `v1.1.91`, Release ID `454665813`, 5 assets |
+| **Auto-updater feed** | ✅ Operativo | `latest.yml` en CDN: 200 OK |
+| **Instalador NSIS** | ✅ Subido | `Cap-Finanzas-Setup-1.1.91.exe` (169 MB) con ícono correcto |
+| **Ícono en accesos directos** | ✅ **ARREGLADO** | Usuario confirma: instaló v1.1.91 manualmente → ícono del búho visible |
+| **Auto-update futuras** | ✅ Funcionará | v1.1.91 tiene config GitHub publish embebida correctamente |
+
+### 24.2 Problemas resueltos
+
+| Problema | Causa raíz | Solución |
+|----------|------------|----------|
+| `latest.yml` 404 en CDN | Repo era **privado** | `gh api --method PATCH repos/Cade80-25/Cap-Finanzas -f visibility=public` |
+| Auto-update v1.1.90 fallaba | Build sin config GitHub publish | v1.1.91 la incluye (`publish: github` en `electron-builder.yml`) |
+| Ícono Electron genérico | Ejecutable compilado sin nuevo `.ico` | Rebuild completo con `icon-final.ico` multi-res (16–256 px) |
+| `icon-final.ico` inválido | Era formato Targa, no ICO | Generado con `sharp` (npm) desde `icon-final.png` → 7 tamaños, verificado con `file` |
+
+### 24.3 Configuración clave (`electron-builder.yml`)
+
+```yaml
+icon: "public/icon.ico"              # ícono app (ventana, barra tareas)
+installerIcon: "public/icon-final.ico"  # ícono NSIS (acceso directo, desinstalador)
+target:
+  - target: nsis
+    arch: [x64]
+publish:
+  provider: github
+  owner: Cade80-25
+  repo: Cap-Finanzas
+```
+
+### 24.4 URLs de auto-update (verificadas)
+
+```bash
+# Feed (version-agnóstico, usado por autoUpdater)
+https://github.com/Cade80-25/Cap-Finanzas/releases/latest/download/latest.yml → 200 OK
+
+# Feed específico v1.1.91
+https://github.com/Cade80-25/Cap-Finanzas/releases/download/v1.1.91/latest.yml → 200 OK
+
+# Instalador (redirige a Azure CDN con SAS)
+https://github.com/Cade80-25/Cap-Finanzas/releases/download/v1.1.91/Cap-Finanzas-Setup-1.1.91.exe → 302 → 200
+```
+
+### 24.5 Contenido `latest.yml` (CDN)
+
+```yaml
+version: 1.1.91
+size: 169555369
+sha512: X83pA76NLA+7aBr0Zrz6OuccLFK0rEFGp0g2ZJAVz+mFFnrFL+/GafPFuBYc2ZmITyUdn0pqsjEWU8rQShIHKw==
+path: Cap-Finanzas-Setup-1.1.91.exe
+releaseDate: "2026-11-23T20:45:22.000Z"
+```
+
+### 24.6 Comportamiento auto-update
+
+- **v1.1.90 → v1.1.91**: NO automático (v1.1.90 carece de config publish) → **instalación manual requerida una vez** ✅ (usuario ya lo hizo)
+- **v1.1.91 → v1.1.92+**: **SÍ automático** (config publish embebida en el ejecutable)
+- **Datos usuario**: `%APPDATA%\Cap-Finanzas` preservados en actualización in-place
+
+### 24.7 Verificación usuario
+
+> "Instalé y quedó bien el ícono. Cuando salga una nueva versión se probará actualizar."
+
+**Confirmado:** Ícono del búho visible en acceso directo de Escritorio y Menú Inicio tras instalar v1.1.91.
+
+---
+
+*Informe actualizado por Códice (Hermes Agent) — 2026-11-23 18:00 UTC-3*
+
+---
+
+## 25. REELS PROMOCIONALES — 2026-11-29 (generados y verificados)
+
+### 25.1 Reel Profesional — `reel_capfinanzas_PRO.mp4`
+
+**Archivo:** `public/ads/reel_capfinanzas_PRO.mp4` (regenerado 2026-11-29 11:25 — **audio duración corregida**)
+
+| Especificación | Valor |
+|----------------|-------|
+| **Resolución** | 1080×1920 (9:16 vertical nativo) |
+| **Duración** | 34.27s (video y audio sincronizados) |
+| **Codec video** | H.264 High 4:4:4, CRF 18, 30fps |
+| **Codec audio** | AAC 195kbps, 96kHz, stereo |
+| **Loudness** | -14 LUFS (EBU R128, 2-pass loudnorm) |
+| **Tamaño** | 8.4 MB |
+
+**Corrección aplicada:** Audio extendido con `aloop` para igualar duración de video (antes 32s audio vs 34.3s video → desync final 2.3s). Merge final con `-shortest` garantiza sincronía.
+
+### 25.2 Pipeline de generación (Python + FFmpeg)
+
+**Script:** `public/ads/generate_reel_pro.py`
+
+1. **Smart Crop Vertical Inteligente** — Cada captura 1808×982 (horizontal):
+   - `crop=iw:ih*0.7:0:0` → recorta 70% superior (zona dashboard)
+   - `scale=1080:1920:force_original_aspect_ratio=increase` → escala para **cubrir** frame vertical (cover)
+   - `crop=1080:1920:(ow-1080)/2:...` → centra y recorta exceso horizontal
+   - `zoompan` suave 1.0→1.12x (Ken Burns)
+
+2. **Montaje** — 8 clips con `xfade=fade:duration=0.5` entre cada uno
+
+3. **Audio** — Voz DaliaNeural (Edge TTS) + música `Carefree.mp3`:
+   - loudnorm 2-pass (measure → linear=true → print_format=json → apply)
+   - Música a `volume=0.25` fijo (sin sidechaincompress que degradaba ~-6dB)
+   - Target: **-14 LUFS** (Instagram/TikTok spec)
+
+4. **Branding quemado**:
+   - Subtítulos SRT (temporizados a voz)
+   - Logo "Cap-Finanzas" (superior, blanco con borde negro)
+   - CTA "Visita capfinanzas.com" (inferior, amarillo, últimos 2s)
+
+5. **Capturas fuente**: `C:/Users/USUARIO/Desktop/CAP-FINANZAS/Promo y Marketing/capturas_estudio/` (4 PNGs, 1808×982)
+
+### 25.3 Frames de verificación
+
+- `frame_check_new.png` — Inicio (t=0s)
+- `frame_mid_new.png` — Mitad (t≈16s)
+
+### 25.4 Pendientes de validación usuario
+
+- [ ] Reproducir `reel_capfinanzas_PRO.mp4` y confirmar:
+  - Ratio 9:16 correcto (dashboard llena vertical, sin franjas blur)
+  - Subtítulos sincronizados con voz
+  - Logo + CTA visibles y legibles
+  - Audio -14 LUFS, música balanceada
+  - Claridad explicativa y persuasiva
+
+---
+
+*Informe actualizado por Códice (Hermes Agent) — 2026-11-29 11:25 UTC-3*
