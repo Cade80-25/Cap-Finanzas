@@ -1,0 +1,89 @@
+{
+  "titulo": "Video 2 - ¿Simple o Negocios? Cual te corresponde",
+  "grupos": [
+    [
+      [
+        "¿Simple o Negocios? No importa cuál tiene más: importa para quién es.",
+        null
+      ]
+    ],
+    [
+      [
+        "Si manejás tu plata personal, sueldo, alquiler, gastos",
+        "neg_dashboard.png"
+      ]
+    ],
+    [
+      [
+        "El modo Simple lo hace en un paso, sin libros que no necesitás:",
+        "neg_transacciones.png"
+      ]
+    ],
+    [
+      [
+        "presupuesto, calendario y un resumen claro.",
+        "sim_presupuesto.png"
+      ],
+      [
+        "Calendario de vencimientos",
+        "sim_calendario.png"
+      ],
+      [
+        "Resumen claro",
+        "sim_resumen.png"
+      ]
+    ],
+    [
+      [
+        "Si en cambio tenés un negocio,",
+        "neg_dashboard.png"
+      ]
+    ],
+    [
+      [
+        "con stock, empleados y facturación,",
+        "neg_inventario.png"
+      ],
+      [
+        "Sueldos y personal",
+        "neg_rrhh.png"
+      ],
+      [
+        "Facturación",
+        "neg_facturacion.png"
+      ]
+    ],
+    [
+      [
+        "el modo Negocios te da la contabilidad completa",
+        "neg_diario.png"
+      ],
+      [
+        "Libro Mayor",
+        "neg_mayor.png"
+      ],
+      [
+        "Balance General",
+        "neg_balance.png"
+      ]
+    ],
+    [
+      [
+        "Ambos salen de la misma base: tus datos en tu computadora y un solo pago.",
+        null
+      ]
+    ],
+    [
+      [
+        "Simple USD 20  ·  Negocios USD 100",
+        null
+      ]
+    ],
+    [
+      [
+        "Conocelo hoy en capfinanzas.com",
+        null
+      ]
+    ]
+  ]
+}

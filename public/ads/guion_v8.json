@@ -1,0 +1,14 @@
+{
+  "titulo": "Video 3 - El orden detras del negocio",
+  "grupos": [
+    [["Martín llevaba las cuentas del taller en tres planillas y una libreta.", null]],
+    [["No sabía cuánto valía su stock…", "neg_inventario.png"]],
+    [["ni cuánto le debían sus clientes.", "neg_crm.png"]],
+    [["Con Cap Finanzas Negocios vio el inventario, los libros", "neg_diario.png"],
+     ["y el balance en una sola pantalla.", "neg_balance.png"]],
+    [["Y el panel de inteligencia le mostró qué productos dejaban ganancia y cuáles no.", "neg_bi.png"]],
+    [["Dejó de perseguir números y empezó a decidir.", "neg_dashboard.png"]],
+    [["Porque el orden no es tener más cajas: es ver lo que pasa.", null]],
+    [["Simple USD 20 · Negocios USD 100 · capfinanzas.com", null]]
+  ]
+}
