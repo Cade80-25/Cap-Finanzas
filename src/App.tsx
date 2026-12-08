@@ -4,7 +4,7 @@ import Bolsas from "@/pages/Bolsas";
 import { Toaster as Sonner } from "@/components/ui/sonner";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { BrowserRouter, HashRouter, Routes, Route } from "react-router-dom";
+import { BrowserRouter, HashRouter, Routes, Route, useLocation } from "react-router-dom";
 import { lazy, Suspense, useEffect } from "react";
 import Layout from "./components/Layout";
 import LandingPage from "./pages/LandingPage";
@@ -81,7 +81,19 @@ const isElectron =
 const isFileProtocol =
   typeof window !== "undefined" && window.location?.protocol === "file:";
 
-const Router = isElectron || isFileProtocol ? HashRouter : BrowserRouter;
+const isNativeMobile =
+  typeof window !== "undefined" &&
+  Boolean((window as any).Capacitor?.isNativePlatform?.());
+
+const Router = isElectron || isFileProtocol || isNativeMobile ? HashRouter : BrowserRouter;
+
+function RootRoute() {
+  const location = useLocation();
+  const isPublicWebHome = !isElectron && !isFileProtocol && !isNativeMobile && location.pathname === "/";
+
+  if (isPublicWebHome) return <LandingPage />;
+  return <><DemoModeBanner /><Layout /></>;
+}
 
 function NotificationProvider({ children }: { children: React.ReactNode }) {
   useNotificationGenerator();
@@ -127,10 +139,11 @@ const App = () => (
                 {/* App principal */}
                 <Route
                   path="/"
-                  element={<><DemoModeBanner /><Layout /></>}
+                  element={<RootRoute />}
                 >
                   <Route path="aprender/articulos/:slug" element={<Articulo />} />
                   <Route index element={<Dashboard />} />
+                  <Route path="dashboard" element={<Dashboard />} />
                   <Route path="transacciones" element={<Transacciones />} />
                   <Route path="calendario" element={<Calendario />} />
                   <Route path="presupuesto" element={<Presupuesto />} />

@@ -6,7 +6,7 @@ import { useModeFeatures } from "@/hooks/useModeFeatures";
 import { prefetchHandlers } from "@/lib/route-prefetch";
 
 const navItems = [
-  { name: "Inicio", href: "/", icon: Home },
+  { name: "Inicio", href: "/dashboard", icon: Home },
   { name: "Movimientos", href: "/transacciones", icon: Receipt },
   { name: "Presupuesto", href: "/presupuesto", icon: Target },
   { name: "Resumen", href: "/resumen", icon: PieChart },

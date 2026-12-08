@@ -142,7 +142,7 @@ export default function MenuBar({ onSearchClick, onToggleSidebar, sidebarVisible
 
   // Mobile navigation items
   const mobileNavItems = [
-    { name: "Panel Principal", href: "/", icon: Home, show: true },
+    { name: "Panel Principal", href: "/dashboard", icon: Home, show: true },
     { name: isSimpleMode ? "Movimientos" : "Transacciones", href: "/transacciones", icon: Receipt, show: true },
     { name: "Calendario", href: "/calendario", icon: Calendar, show: isFeatureAvailable("calendar") },
     { name: "Presupuesto", href: "/presupuesto", icon: Target, show: isFeatureAvailable("budget") },
@@ -312,7 +312,7 @@ export default function MenuBar({ onSearchClick, onToggleSidebar, sidebarVisible
           <MenubarMenu>
             <MenubarTrigger>Vista</MenubarTrigger>
             <MenubarContent>
-              <MenubarItem onClick={() => navigate("/")}>Panel Principal</MenubarItem>
+              <MenubarItem onClick={() => navigate("/dashboard")}>Panel Principal</MenubarItem>
               <MenubarItem onClick={() => navigate("/transacciones")}>
                 {isSimpleMode ? "Movimientos" : "Transacciones"}
               </MenubarItem>
@@ -403,13 +403,9 @@ export default function MenuBar({ onSearchClick, onToggleSidebar, sidebarVisible
                   Celular / Tablet
                 </MenubarSubTrigger>
                 <MenubarSubContent>
-                  <MenubarItem onClick={() => navigate("/instalar")}>
+                  <MenubarItem onClick={() => window.open("/downloads/Cap-Finanzas-Android.apk", "_blank")}>
                     <Smartphone className="mr-2 h-4 w-4" />
-                    Android (PWA)
-                  </MenubarItem>
-                  <MenubarItem onClick={() => navigate("/instalar")}>
-                    <Smartphone className="mr-2 h-4 w-4" />
-                    iPhone / iPad (PWA)
+                    Android (.apk)
                   </MenubarItem>
                 </MenubarSubContent>
               </MenubarSub>

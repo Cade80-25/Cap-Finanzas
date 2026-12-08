@@ -12,7 +12,7 @@ type Loader = () => Promise<unknown>;
 
 // Mapa ruta → loader del chunk. Debe coincidir con `App.tsx`.
 export const ROUTE_LOADERS: Record<string, Loader> = {
-  "/": () => import("@/pages/Dashboard"),
+  "/dashboard": () => import("@/pages/Dashboard"),
   "/transacciones": () => import("@/pages/Transacciones"),
   "/calendario": () => import("@/pages/Calendario"),
   "/presupuesto": () => import("@/pages/Presupuesto"),
