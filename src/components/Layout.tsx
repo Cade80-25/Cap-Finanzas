@@ -33,7 +33,7 @@ type NavItem = {
 };
 
 const allNavigation: NavItem[] = [
-  { name: "Panel Principal", href: "/", icon: Home, featureKey: "dashboard" },
+  { name: "Panel Principal", href: "/dashboard", icon: Home, featureKey: "dashboard" },
   { name: "Transacciones", href: "/transacciones", icon: Receipt, featureKey: "transactions" },
   { name: "Calendario", href: "/calendario", icon: Calendar, featureKey: "calendar" },
   { name: "Presupuesto", href: "/presupuesto", icon: Target, featureKey: "budget" },

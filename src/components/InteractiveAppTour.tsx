@@ -24,14 +24,14 @@ type TourStep = {
 
 const TOUR_STEPS: TourStep[] = [
   {
-    route: "/",
+    route: "/dashboard",
     title: "¡Bienvenido a tu tour guiado! 🎉",
     description: "Te voy a enseñar cómo moverte por la aplicación paso a paso. ¡Es muy fácil! Haz clic en 'Siguiente' para empezar.",
     emoji: "👋",
     position: "center",
   },
   {
-    route: "/",
+    route: "/dashboard",
     target: "[data-tutorial='dashboard-title']",
     title: "Este es tu Panel Principal",
     description: "Aquí ves el resumen de tus finanzas de un vistazo. Es tu punto de partida cada vez que abras la app.",
@@ -39,7 +39,7 @@ const TOUR_STEPS: TourStep[] = [
     position: "bottom",
   },
   {
-    route: "/",
+    route: "/dashboard",
     target: "[data-tutorial='dashboard-stats']",
     title: "Tus números importantes",
     description: "Balance Total y Ahorros: los dos números que más importan. Se actualizan automáticamente con cada movimiento que registres.",
@@ -107,7 +107,7 @@ const TOUR_STEPS: TourStep[] = [
     delay: 400,
   },
   {
-    route: "/",
+    route: "/dashboard",
     title: "¡Listo! Ya sabes lo básico 🚀",
     description: "Ahora registra tu primer movimiento y empieza a tomar el control de tus finanzas. Puedes repetir este tour cuando quieras desde el botón '¿Cómo funciona?'.",
     emoji: "🎓",
@@ -212,7 +212,7 @@ export function InteractiveAppTour({ active, onClose }: InteractiveAppTourProps)
   const handleClose = useCallback(() => {
     setStep(0);
     setHighlightRect(null);
-    navigate("/");
+    navigate("/dashboard");
     onClose();
   }, [navigate, onClose]);
 

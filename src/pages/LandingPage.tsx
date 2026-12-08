@@ -29,9 +29,19 @@ import {
   Play,
   Calendar,
   PiggyBank,
-  Eye, Apple, Terminal, Building2, Loader2, CheckCircle, AlertCircle} from "lucide-react";
+  Eye,
+  Apple,
+  Terminal,
+  Building2,
+  Loader2,
+  CheckCircle,
+  AlertCircle,
+} from "lucide-react";
 import { PurchaseDialog } from "@/components/PurchaseDialog";
 import { ActivationDialog } from "@/components/ActivationDialog";
+
+import { FAQSection } from "@/components/FAQSection";
+import { TestimonialsSection } from "@/components/TestimonialsSection";
 import { useNavigate, Link } from "react-router-dom";
 import { supabase } from "@/integrations/supabase/client";
 
@@ -173,12 +183,11 @@ function useAnimatedNumber(target: number, duration = 2000) {
 
 export default function LandingPage() {
   const [purchaseOpen, setPurchaseOpen] = useState(false);
-    const [activationOpen, setActivationOpen] = useState(false);
-    const [expandedFaq, setExpandedFaq] = useState<number | null>(null);
-    const [newsletterEmail, setNewsletterEmail] = useState("");
-    const [newsletterStatus, setNewsletterStatus] = useState<"idle" | "loading" | "success" | "error">("idle");
-    const [newsletterMessage, setNewsletterMessage] = useState("");
-    const navigate = useNavigate();
+  const [activationOpen, setActivationOpen] = useState(false);
+  const [newsletterEmail, setNewsletterEmail] = useState("");
+  const [newsletterStatus, setNewsletterStatus] = useState<"idle" | "loading" | "success" | "error">("idle");
+  const [newsletterMessage, setNewsletterMessage] = useState("");
+  const navigate = useNavigate();
 
   // Enlaces de descarga (ver PLAN.md).
   // Mientras R2 no este configurado, apuntan a los binarios alojados.
@@ -189,6 +198,7 @@ export default function LandingPage() {
     windows: `${DL_BASE}/Cap-Finanzas-Setup.exe`,
     mac: `${DL_BASE}/Cap-Finanzas-arm64.dmg`,
     linux: `${DL_BASE}/Cap-Finanzas.AppImage`,
+    android: "/downloads/Cap-Finanzas-Android.apk",
   };
 
   // Animated stats
@@ -243,24 +253,13 @@ export default function LandingPage() {
         }
       };
 
-  const faqJsonLd = {
-    "@context": "https://schema.org",
-    "@type": "FAQPage",
-    mainEntity: faqs.map((f) => ({
-      "@type": "Question",
-      name: f.question,
-      acceptedAnswer: { "@type": "Answer", text: f.answer },
-    })),
-  };
-
   return (
     <div className="min-h-screen bg-background">
       <SeoHead
         title="Cap Finanzas — Contabilidad personal offline y privada"
         description="Software de finanzas personales y contabilidad 100% offline y privado. Probá 30 días gratis y seguí con una licencia única (Simple o Completa)."
-        path="/landing"
+        path="/"
       />
-      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(faqJsonLd) }} />
 
       {/* Hero Section - Bold & Engaging */}
       <section className="relative overflow-hidden min-h-[85vh] flex items-center">
@@ -310,11 +309,17 @@ export default function LandingPage() {
                   Linux
                 </a>
               </Button>
+              <Button size="lg" variant="outline" className="gap-2 text-base h-14 px-8" asChild>
+                <a href={downloads.android} download="Cap-Finanzas-Android.apk">
+                  <Smartphone className="h-5 w-5" />
+                  Descargar Android APK
+                </a>
+              </Button>
               <Button
                 size="lg"
                 variant="outline"
                 className="gap-2 text-base h-14 px-8"
-                onClick={() => navigate("/?demo=1")}
+                onClick={() => navigate("/dashboard?demo=1")}
               >
                 <Play className="h-5 w-5" />
                 Probar con datos de ejemplo
@@ -323,11 +328,12 @@ export default function LandingPage() {
                 size="lg"
                 variant="outline"
                 className="gap-2 text-base h-14 px-8"
-                onClick={() => navigate("/?demo=empresarial")}
+                onClick={() => navigate("/dashboard?demo=empresarial")}
               >
                 <Building2 className="h-5 w-5" />
                 Demo empresarial completa
               </Button>
+
             </div>
             <p className="text-sm">
               <Link to="/comparativa" className="text-primary hover:underline">
@@ -336,7 +342,7 @@ export default function LandingPage() {
             </p>
 
             <p className="text-sm text-muted-foreground mb-12">
-              Windows 10/11 · Sin dependencias · También disponible como webapp
+              Windows 10/11 · Android 8 o superior · Datos guardados en tu dispositivo
             </p>
 
             {/* Social proof stats */}
@@ -462,7 +468,7 @@ export default function LandingPage() {
                     </li>
                   ))}
                 </ul>
-                <Button className="w-full" size="lg" onClick={() => setPurchaseOpen(true)}>
+                <Button className="w-full" size="lg" onClick={() => navigate("/dashboard")}>
                   Probar 30 días gratis <ArrowRight className="h-4 w-4 ml-1" />
                 </Button>
               </CardContent>
@@ -479,37 +485,7 @@ export default function LandingPage() {
       </section>
 
       {/* Testimonials */}
-      <section className="py-20">
-        <div className="container mx-auto px-4">
-          <div className="text-center mb-14">
-            <Badge variant="outline" className="mb-4">Testimonios</Badge>
-            <h2 className="text-3xl md:text-4xl font-bold mb-4">Lo que dicen nuestros usuarios</h2>
-          </div>
-          <div className="grid md:grid-cols-3 gap-6 max-w-5xl mx-auto">
-            {testimonios.map((t, idx) => (
-              <Card key={idx} className="border-0 shadow-sm hover:shadow-md transition-shadow">
-                <CardContent className="pt-6">
-                  <div className="flex gap-1 mb-3">
-                    {Array.from({ length: t.estrellas }).map((_, i) => (
-                      <Star key={i} className="h-4 w-4 fill-amber-400 text-amber-400" />
-                    ))}
-                  </div>
-                  <p className="text-sm text-muted-foreground mb-4 italic leading-relaxed">"{t.texto}"</p>
-                  <div className="flex items-center gap-3">
-                    <div className="h-10 w-10 rounded-full bg-primary/10 flex items-center justify-center">
-                      <span className="text-sm font-bold text-primary">{t.nombre[0]}</span>
-                    </div>
-                    <div>
-                      <p className="font-semibold text-sm">{t.nombre}</p>
-                      <p className="text-xs text-muted-foreground">{t.rol}</p>
-                    </div>
-                  </div>
-                </CardContent>
-              </Card>
-            ))}
-          </div>
-        </div>
-      </section>
+      <TestimonialsSection testimonios={testimonios} />
 
       {/* Trust Section */}
       <section className="py-20 bg-muted/30">
@@ -547,39 +523,7 @@ export default function LandingPage() {
       </section>
 
       {/* FAQ Section */}
-      <section className="py-20" id="faq">
-        <div className="container mx-auto px-4 max-w-3xl">
-          <div className="text-center mb-14">
-            <Badge variant="outline" className="mb-4">FAQ</Badge>
-            <h2 className="text-3xl md:text-4xl font-bold mb-4">Preguntas Frecuentes</h2>
-          </div>
-          <div className="space-y-3">
-            {faqs.map((faq, index) => (
-              <Card
-                key={index}
-                className="cursor-pointer hover:shadow-sm transition-shadow"
-                onClick={() => setExpandedFaq(expandedFaq === index ? null : index)}
-              >
-                <CardHeader className="pb-2">
-                  <div className="flex items-center justify-between">
-                    <CardTitle className="text-base font-medium">{faq.question}</CardTitle>
-                    <ChevronDown
-                      className={`h-5 w-5 text-muted-foreground transition-transform duration-200 ${
-                        expandedFaq === index ? "rotate-180" : ""
-                      }`}
-                    />
-                  </div>
-                </CardHeader>
-                {expandedFaq === index && (
-                  <CardContent className="pt-0">
-                    <p className="text-muted-foreground">{faq.answer}</p>
-                  </CardContent>
-                )}
-              </Card>
-            ))}
-          </div>
-        </div>
-      </section>
+      <FAQSection faqs={faqs} />
 
       {/* CTA Section */}
       <section className="py-20 relative overflow-hidden">
@@ -609,11 +553,18 @@ export default function LandingPage() {
               </a>
             </Button>
             <Button size="lg" variant="outline" className="gap-2 h-14 px-8" asChild>
+              <a href={downloads.android} download="Cap-Finanzas-Android.apk">
+                <Smartphone className="h-5 w-5" />
+                Descargar Android APK
+              </a>
+            </Button>
+            <Button size="lg" variant="outline" className="gap-2 h-14 px-8" asChild>
               <a href="https://github.com/Cade80-25/cap-finanzas" target="_blank" rel="noopener noreferrer">
                 <Github className="h-5 w-5" />
                 Ver en GitHub
               </a>
             </Button>
+
           </div>
         </div>
               </section>

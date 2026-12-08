@@ -31,7 +31,7 @@ import { useBudgets } from "@/hooks/useBudgets";
 import { useSecurity } from "@/hooks/useSecurity";
 import { useAdvancedFeatures } from "@/hooks/useAdvancedFeatures";
 import { useTTS } from "@/hooks/useTTS";
-import { Mic, Volume2, Key, Check, AlertCircle, Loader2, Play } from "lucide-react";
+import { Mic, Volume2, Check, Loader2, Play } from "lucide-react";
 import { ChangePinDialog, BackupDialog, TwoFactorDialog } from "@/components/SecurityDialogs";
 import { LogsDialog, SyncDialog, ResetDialog } from "@/components/AdvancedFeaturesDialogs";
 import { LicenseSettings } from "@/components/LicenseSettings";
