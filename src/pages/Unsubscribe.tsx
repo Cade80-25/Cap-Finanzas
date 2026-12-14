@@ -20,7 +20,7 @@ export default function Unsubscribe() {
     if (token && status === "idle") {
       handleUnsubscribeWithToken(token);
     }
-  }, [token]);
+  }, [token, status]);
 
   const handleUnsubscribeWithToken = async (unsubscribeToken: string) => {
     setStatus("loading");
