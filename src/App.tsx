@@ -15,6 +15,7 @@ import { useTrialExpiryReminder } from "./hooks/useTrialExpiryReminder";
 import { WalletProvider } from "./contexts/WalletContext";
 import { DemoModeBanner } from "./components/DemoModeBanner";
 import { prefetchHotModules } from "./lib/prefetch-hot-modules";
+import Unsubscribe from "./pages/Unsubscribe";
 
 // Code-split: páginas cargadas bajo demanda para acelerar la primera carga
 const Dashboard = lazy(() => import("./pages/Dashboard"));
@@ -135,6 +136,7 @@ const App = () => (
                 <Route path="/terminos" element={<Terminos />} />
                 <Route path="/license-generator" element={<LicenseGenerator />} />
                 <Route path="/paddle-status" element={<PaddleStatus />} />
+                <Route path="/unsubscribe" element={<Unsubscribe />} />
 
                 {/* App principal */}
                 <Route

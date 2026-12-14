@@ -69,6 +69,15 @@ Deno.serve(async (req) => {
       const messageId = crypto.randomUUID();
       const unsubscribeToken = crypto.randomUUID();
 
+      // Store unsubscribe token in database
+      const { error: tokenError } = await supabase
+        .from("email_unsubscribe_tokens")
+        .upsert({ token: unsubscribeToken, email }, { onConflict: "email" });
+
+      if (tokenError) {
+        console.error("Unsubscribe token storage error:", tokenError);
+      }
+
       const welcomePayload = {
         message_id: messageId,
         run_id: `welcome-${leadId}`,
