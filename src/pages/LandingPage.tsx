@@ -189,16 +189,17 @@ export default function LandingPage() {
   const [newsletterMessage, setNewsletterMessage] = useState("");
   const navigate = useNavigate();
 
-  // Enlaces de descarga (ver PLAN.md).
+  // Enlaces de descarga (ver PLAN.md). UTMs añadidos para tracking de campañas.
   // Mientras R2 no este configurado, apuntan a los binarios alojados.
   // El nombre del archivo es FIJO (sin version) para que el enlace no se rompa
   // al publicar una version nueva. El CI los sube con ese nombre.
   const DL_BASE = "https://capfinanzas-downloads.capfinanzas.workers.dev";
+  const UTM = "?utm_source=landing&utm_medium=web&utm_campaign=launch";
   const downloads = {
-    windows: `${DL_BASE}/Cap-Finanzas-Setup.exe`,
-    mac: `${DL_BASE}/Cap-Finanzas-arm64.dmg`,
-    linux: `${DL_BASE}/Cap-Finanzas.AppImage`,
-    android: "/downloads/Cap-Finanzas-Android.apk",
+    windows: `${DL_BASE}/Cap-Finanzas-Setup.exe${UTM}`,
+    mac: `${DL_BASE}/Cap-Finanzas-arm64.dmg${UTM}`,
+    linux: `${DL_BASE}/Cap-Finanzas.AppImage${UTM}`,
+    android: `/downloads/Cap-Finanzas-Android.apk${UTM}`,
   };
 
   // Animated stats
