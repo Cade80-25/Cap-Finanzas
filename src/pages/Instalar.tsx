@@ -15,9 +15,8 @@ interface BeforeInstallPromptEvent extends Event {
   userChoice: Promise<{ outcome: "accepted" | "dismissed" }>;
 }
 
-import { APP_VERSION, GITHUB_LATEST_RELEASE_URL, releaseAssetUrl, installerFiles } from "@/lib/app-version";
+import { APP_VERSION, releaseAssetUrl, installerFiles } from "@/lib/app-version";
 
-const GITHUB_RELEASES = GITHUB_LATEST_RELEASE_URL;
 const FILES = installerFiles();
 const DOWNLOADS = {
   windows: releaseAssetUrl(FILES.windows),
@@ -66,7 +65,7 @@ export default function Instalar() {
 
   useEffect(() => {
     const ua = navigator.userAgent;
-    setIsIOS(/iPad|iPhone|iPod/.test(ua) && !(window as any).MSStream);
+    setIsIOS(/iPad|iPhone|iPod/.test(ua) && !(window as unknown as { MSStream?: unknown }).MSStream);
 
     if (window.matchMedia("(display-mode: standalone)").matches) {
       setIsInstalled(true);
@@ -371,12 +370,12 @@ export default function Instalar() {
           <p className="text-xs text-muted-foreground text-center">
             ¿Versión específica o problemas con la descarga?{" "}
             <a
-              href={GITHUB_RELEASES}
+              href="https://capfinanzas.com/instalar"
               target="_blank"
               rel="noreferrer"
               className="underline"
             >
-              Ver todas las versiones en GitHub
+              Ver instrucciones de instalación
             </a>
           </p>
 

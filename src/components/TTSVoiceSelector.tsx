@@ -91,7 +91,7 @@ export function VoiceSelector({
           </select>
           <select
             value={filterGender}
-            onChange={(e) => setFilterGender(e.target.value as any)}
+            onChange={(e) => setFilterGender(e.target.value as "all" | "Female" | "Male")}
             className="px-3 py-1.5 text-sm border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
           >
             <option value="all">👥 Todos los géneros</option>
@@ -100,7 +100,7 @@ export function VoiceSelector({
           </select>
           <select
             value={filterProvider}
-            onChange={(e) => setFilterProvider(e.target.value as any)}
+            onChange={(e) => setFilterProvider(e.target.value as "all" | "kokoro" | "web-speech" | "elevenlabs")}
             className="px-3 py-1.5 text-sm border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
           >
             <option value="all">🔧 Todos los proveedores</option>

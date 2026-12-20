@@ -25,7 +25,7 @@ import { toast } from "sonner";
 import { useTheme } from "next-themes";
 import { useState, useRef } from "react";
 import { useAutoUpdater } from "@/hooks/useAutoUpdater";
-import ExcelJS from "exceljs"; // eslint-disable-line @typescript-eslint/no-unused-vars
+import ExcelJS from "exceljs";
 import { useJournalTransactions } from "@/hooks/useJournalTransactions";
 import { useBudgets } from "@/hooks/useBudgets";
 import { useSecurity } from "@/hooks/useSecurity";
@@ -163,7 +163,7 @@ const TTSConfig: React.FC<{
       {/* Selector de Proveedor */}
       <div className="space-y-2">
         <Label>Proveedor de TTS</Label>
-        <Select value={ttsProvider} onValueChange={handleProviderChange as any}>
+        <Select value={ttsProvider} onValueChange={handleProviderChange}>
           <SelectTrigger>
             <SelectValue placeholder="Selecciona un proveedor" />
           </SelectTrigger>
@@ -428,14 +428,14 @@ export default function Configuracion() {
         
         if (!firstSheet) return parsedTransactions;
         
-        const rows: any[][] = [];
+        const rows: unknown[][] = [];
         firstSheet.eachRow((row) => {
-          rows.push(row.values as any[]);
+          rows.push(row.values as unknown[]);
         });
         
         // Detectar si tiene encabezado
-        const firstRow = rows[0] as any[];
-        const hasHeader = firstRow?.some((cell: any) => 
+        const firstRow = rows[0] as unknown[];
+        const hasHeader = firstRow?.some((cell: unknown) => 
           typeof cell === 'string' && (
             cell.toLowerCase().includes("fecha") || 
             cell.toLowerCase().includes("date") ||
@@ -447,13 +447,13 @@ export default function Configuracion() {
         
         const dataRows = hasHeader ? rows.slice(1) : rows;
         
-        dataRows.forEach((row: any[], index: number) => {
+        dataRows.forEach((row, index) => {
           if (row.length >= 2) {
             // ExcelJS row.values tiene índice 1-based, el primer elemento es undefined
             const cells = row.slice(1);
-            let dateVal = cells[0];
-            let descVal = cells[1] || "";
-            let amountVal = cells[2] || cells[3] || 0;
+            const dateVal = cells[0];
+            const descVal = cells[1] || "";
+            const amountVal = cells[2] || cells[3] || 0;
             
             // Convertir fecha
             let dateStr = "";
@@ -491,14 +491,15 @@ export default function Configuracion() {
       const text = await file.text();
 
       if (extension === "json") {
-        let data: any;
+        let data: unknown;
         try {
           data = JSON.parse(text);
         } catch {
           throw new Error("El archivo JSON tiene un formato inválido.");
         }
-        if (data.transactions && Array.isArray(data.transactions)) {
-          return data.transactions.map((item: any, index: number) => ({
+        const json = data as Record<string, unknown>;
+        if (json.transactions && Array.isArray(json.transactions)) {
+          return json.transactions.map((item, index) => ({
             id: Date.now() + index,
             date: String(item.date || "").slice(0, 10) || new Date().toISOString().slice(0, 10),
             account: String(item.account || "otros").slice(0, 100),
@@ -507,7 +508,7 @@ export default function Configuracion() {
             credit: Math.max(0, parseFloat(item.credit) || 0),
           }));
         } else if (Array.isArray(data)) {
-          return data.slice(0, 10000).map((item: any, index: number) => ({
+          return data.slice(0, 10000).map((item, index) => ({
             id: Date.now() + index,
             date: String(item.date || item.fecha || "").slice(0, 10) || new Date().toISOString().slice(0, 10),
             account: String(item.account || item.cuenta || "otros").slice(0, 100),
@@ -620,7 +621,7 @@ export default function Configuracion() {
               let dateVal = '', descVal = '', amountVal = '';
               
               values.forEach((val) => {
-                if (!dateVal && /^\d{1,4}[\/-]\d{1,2}[\/-]\d{1,4}/.test(val)) {
+                if (!dateVal && /^\d{1,4}[/-]\d{1,2}[/-]\d{1,4}/.test(val)) {
                   dateVal = val;
                 } else if (!amountVal && /^[+-]?\$?[\d,.]+$/.test(val.replace(/\s/g, ''))) {
                   amountVal = val;
@@ -767,9 +768,10 @@ export default function Configuracion() {
     }
     
     // Formato DD/MM/YYYY o DD-MM-YYYY
-    const dmyMatch = clean.match(/^(\d{1,2})[\/\-](\d{1,2})[\/\-](\d{2,4})/);
+    const dmyMatch = clean.match(/^(\d{1,2})[/-](\d{1,2})[/-](\d{2,4})/);
     if (dmyMatch) {
-      let [, day, month, year] = dmyMatch;
+      const [, day, month, rawYear] = dmyMatch;
+      let year = rawYear;
       if (year.length === 2) {
         year = parseInt(year) > 50 ? `19${year}` : `20${year}`;
       }
@@ -777,7 +779,7 @@ export default function Configuracion() {
     }
     
     // Formato MM/DD/YYYY (US)
-    const mdyMatch = clean.match(/^(\d{1,2})[\/\-](\d{1,2})[\/\-](\d{4})/);
+        const mdyMatch = clean.match(/^(\d{1,2})[/-](\d{1,2})[/-](\d{4})/);
     if (mdyMatch) {
       const [, month, day, year] = mdyMatch;
       // Si el primer número > 12, es DD/MM/YYYY
@@ -793,7 +795,7 @@ export default function Configuracion() {
       if (!isNaN(date.getTime())) {
         return date.toISOString().slice(0, 10);
       }
-    } catch {}
+    } catch { /* fecha inválida: se ignora y continúa */ }
     
     return "";
   };
@@ -837,7 +839,7 @@ export default function Configuracion() {
       }
       setImportPreview(parsed);
       setImportDialogOpen(true);
-    } catch (error: any) {
+    } catch (error) {
       toast.error("Error al importar", {
         description: error.message || "No se pudo procesar el archivo",
       });

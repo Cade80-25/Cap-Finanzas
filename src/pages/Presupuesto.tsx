@@ -207,7 +207,7 @@ export default function Presupuesto() {
           const parsed = JSON.parse(legacy) as Record<ColumnKey, boolean>;
           return { __default__: normalizeConfig({ order: DEFAULT_ORDER, visible: parsed }) };
         }
-      } catch {}
+      } catch { /* formato legacy inválido: se ignora */ }
       return {};
     })()
   );

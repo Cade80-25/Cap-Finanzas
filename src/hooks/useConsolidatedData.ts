@@ -44,7 +44,7 @@ export function discoverAllSources(): WalletSelection[] {
       const data = JSON.parse(raw);
       if (data.profiles?.length) profiles = data.profiles;
     }
-  } catch {}
+  } catch { /* ignore read errors */ }
 
   for (const profile of profiles) {
     const walletsKey =
@@ -61,7 +61,7 @@ export function discoverAllSources(): WalletSelection[] {
         const data = JSON.parse(raw);
         if (data.wallets?.length) wallets = data.wallets;
       }
-    } catch {}
+    } catch { /* ignore read errors */ }
 
     for (const wallet of wallets) {
       sources.push({

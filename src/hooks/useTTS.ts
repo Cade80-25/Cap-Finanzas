@@ -192,18 +192,21 @@ export function useTTS() {
 
         const data = await response.json();
       
-        const fetchedVoices: TTSVoiceInfo[] = data.voices
-          .filter((v: any) => v.voice_id && v.name)
-          .map((v: any) => ({
-            id: `eleven-${v.voice_id}`,
-            name: `${v.name} ${v.labels?.accent ? `(${v.labels.accent})` : ''}`,
-            language: v.labels?.accent === 'spanish' || v.labels?.language === 'es' ? 'es' : 'en-US',
-            gender: v.labels?.gender === 'female' ? 'Female' : 'Male',
-            grade: 'A',
-            trait: v.description || v.labels?.use_case || 'ElevenLabs voice',
-            provider: 'elevenlabs' as TTSProvider,
-            voiceId: v.voice_id,
-          }));
+        const fetchedVoices: TTSVoiceInfo[] = (data.voices as Array<{ voice_id: unknown; name: unknown; labels?: unknown; description?: unknown }> ?? [])
+          .filter((v) => typeof v.voice_id === "string" && typeof v.name === "string")
+          .map((v) => {
+            const labels = v.labels as { accent?: string; language?: string; gender?: string; use_case?: string } | undefined;
+            return {
+              id: `eleven-${v.voice_id}`,
+              name: `${v.name} ${labels?.accent ? `(${labels.accent})` : ''}`,
+              language: labels?.accent === 'spanish' || labels?.language === 'es' ? 'es' : 'en-US',
+              gender: labels?.gender === 'female' ? 'Female' : 'Male',
+              grade: 'A',
+              trait: (v.description as string | undefined) || labels?.use_case || 'ElevenLabs voice',
+              provider: 'elevenlabs' as TTSProvider,
+              voiceId: v.voice_id as string,
+            };
+          });
 
         setState(prev => ({ ...prev, elevenLabsVoices: fetchedVoices }));
       } catch (err) {
@@ -293,7 +296,7 @@ export function useTTS() {
     }
     
     if (!audioContextRef.current) {
-      audioContextRef.current = new (window.AudioContext || (window as any).webkitAudioContext)();
+      audioContextRef.current = new ((window.AudioContext || (window as unknown as { webkitAudioContext?: typeof AudioContext }).webkitAudioContext) as typeof AudioContext)();
     }
     
     if (audioContextRef.current.state === 'suspended') {
@@ -304,7 +307,7 @@ export function useTTS() {
     
     return new Promise<void>((resolve, reject) => {
       const worker = workerRef.current!;
-      let audioBuffers: AudioBuffer[] = [];
+      const audioBuffers: AudioBuffer[] = [];
       let chunksReceived = 0;
       let chunksExpected = 0;
       
@@ -413,7 +416,7 @@ export function useTTS() {
     }
     
     if (!audioContextRef.current) {
-      audioContextRef.current = new (window.AudioContext || (window as any).webkitAudioContext)();
+      audioContextRef.current = new ((window.AudioContext || (window as unknown as { webkitAudioContext?: typeof AudioContext }).webkitAudioContext) as typeof AudioContext)();
     }
     
     if (audioContextRef.current.state === 'suspended') {

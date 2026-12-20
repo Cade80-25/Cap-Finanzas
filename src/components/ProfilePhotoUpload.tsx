@@ -111,7 +111,7 @@ export function ProfilePhotoUpload({
 
     try {
       const isDesktopApp =
-        window.location.protocol === "file:" || typeof (window as any).electron !== "undefined";
+        window.location.protocol === "file:" || typeof (window as unknown as { electron?: unknown }).electron !== "undefined";
 
       if (isDesktopApp) {
         const localPhoto = await fileToDataUrl(pendingFile);
@@ -138,9 +138,11 @@ export function ProfilePhotoUpload({
       onPhotoUploaded(urlData.publicUrl);
       toast.success("Foto de perfil actualizada");
       setPendingFile(null);
-    } catch (err: any) {
+    } catch (err) {
       console.error("Error uploading photo:", err);
-      const message = String(err?.message || "").toLowerCase();
+      const message = (
+        err instanceof Error ? err.message : typeof err === "string" ? err : ""
+      ).toLowerCase();
 
       // Fall back to local storage silently on network/upload issues
       try {

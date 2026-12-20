@@ -63,6 +63,71 @@ interface NewsItem {
   publisher: string;
   link: string;
   date: number;
+  providerPublishTime?: number;
+}
+
+interface YahooChartMeta {
+  symbol?: string;
+  regularMarketPrice?: number;
+  chartPreviousClose?: number;
+  previousClose?: number;
+  regularMarketDayHigh?: number | null;
+  regularMarketDayLow?: number | null;
+  regularMarketVolume?: number | null;
+  fiftyTwoWeekHigh?: number | null;
+  fiftyTwoWeekLow?: number | null;
+  currency?: string;
+  fullExchangeName?: string;
+  exchangeName?: string;
+  longName?: string;
+  shortName?: string;
+  gmtoffset?: number;
+  regularMarketTime?: number;
+  instrumentType?: string;
+  currentTradingPeriod?: {
+    regular?: { start?: number; end?: number };
+  };
+}
+
+interface YahooChartResult {
+  timestamp?: number[];
+  meta?: YahooChartMeta;
+  indicators?: {
+    quote?: Array<{
+      open?: Array<number | null>;
+      high?: Array<number | null>;
+      low?: Array<number | null>;
+      close?: Array<number | null>;
+      volume?: Array<number | null>;
+    }>;
+  };
+}
+
+interface YahooSparkItem {
+  symbol?: string;
+  response?: Array<{
+    indicators?: {
+      quote?: Array<{
+        open?: Array<number | null>;
+        close?: Array<number | null>;
+        high?: Array<number | null>;
+        low?: Array<number | null>;
+        volume?: Array<number | null>;
+      }>;
+    };
+    meta?: YahooChartMeta & {
+      regularMarketChangePercent?: number;
+      fulldayChangePercent?: number;
+    };
+  } | null>;
+}
+
+interface YahooResponse {
+  chart?: { result?: YahooChartResult[] | null } | null;
+  news?: NewsItem[];
+  quotes?: Array<{ symbol?: string }>;
+  spark?: { result?: YahooSparkItem[] | null } | null;
+  finance?: { result?: { quotes?: unknown[] }[] | null } | null;
 }
 
 // ─── Debug ───
@@ -90,32 +155,37 @@ const CHART_RANGES = [
 type RangeId = (typeof CHART_RANGES)[number]["id"];
 
 // ─── Fetch vía proxy de Electron (evita CORS) ───
-async function yfFetch(url: string): Promise<any> {
-  const hasElectron = typeof window !== 'undefined' && (window as any).electron;
-  const hasProxy = hasElectron && (window as any).electron?.yahooFinance;
+async function yfFetch(url: string): Promise<YahooResponse> {
+  const electronAPI = typeof window !== "undefined"
+    ? (window as unknown as { electron?: { yahooFinance?: (url: string) => unknown } }).electron
+    : undefined;
+  const hasElectron = typeof window !== "undefined" && !!electronAPI;
+  const hasProxy = hasElectron && !!electronAPI?.yahooFinance;
   addDebug('electron: ' + hasElectron + ', proxy: ' + hasProxy);
-  
+
   if (hasProxy) {
     try {
       addDebug('calling proxy...');
-      const result = await (window as any).electron.yahooFinance(url);
+      const result = await electronAPI?.yahooFinance(url);
       addDebug('proxy result: ' + JSON.stringify(result).slice(0, 100));
-      if (result && !result.error) return result;
-      addDebug('proxy error: ' + (result?.error || 'unknown'));
-    } catch (e: any) {
-      addDebug('proxy exception: ' + e.message);
+      if (result && (result as { error?: unknown }).error == null) {
+        return result as YahooResponse;
+      }
+      addDebug('proxy error: ' + String((result as { error?: unknown })?.error ?? 'unknown'));
+    } catch (e) {
+      addDebug('proxy exception: ' + (e as Error).message);
     }
   }
-  
+
   // Fallback: fetch directo sin User-Agent (Yahoo lo rechaza)
   addDebug('trying direct fetch...');
   try {
     const res = await fetch(url);
     addDebug('direct fetch status: ' + res.status);
     return res.json();
-  } catch (e: any) {
-    addDebug('direct fetch error: ' + e.message);
-    throw e;
+  } catch (e) {
+    addDebug('direct fetch error: ' + (e as Error).message);
+    throw (e as Error);
   }
 }
 
@@ -128,8 +198,8 @@ async function fetchQuote(symbol: string): Promise<QuoteData | null> {
     const result = data?.chart?.result?.[0];
     if (!result) return null;
     const meta = result.meta;
-    const price = meta.regularMarketPrice || 0;
-    const prevClose = meta.chartPreviousClose || meta.previousClose || price;
+    const price = meta?.regularMarketPrice || 0;
+    const prevClose = meta?.chartPreviousClose || meta?.previousClose || price;
     const change = price - prevClose;
     const changePercent = prevClose ? (change / prevClose) * 100 : 0;
     const ctp = meta.currentTradingPeriod?.regular;
@@ -185,7 +255,7 @@ async function fetchNews(symbol: string): Promise<NewsItem[]> {
     const data = await yfFetch(
       `https://query1.finance.yahoo.com/v1/finance/search?q=${encodeURIComponent(symbol)}&newsCount=8&quotesCount=0`
     );
-    return (data?.news || []).map((n: any) => ({
+    return (data?.news || []).map((n) => ({
       title: n.title || "",
       publisher: n.publisher || "",
       link: n.link || "",
@@ -203,10 +273,12 @@ async function searchSymbol(query: string): Promise<string | null> {
     );
     const quotes = data?.quotes || [];
     if (quotes.length > 0) {
-      return quotes[0].symbol;
+      return quotes[0].symbol ?? null;
     }
-  } catch {}
-  return null;
+    return null;
+  } catch {
+    /* intentional no-op */
+  }
 }
 
 // ─── Cinta de precios (spark: multi-símbolo en UN request) ───
@@ -238,17 +310,17 @@ async function fetchTicker(): Promise<TickerItem[]> {
     const data = await yfFetch(
       `https://query1.finance.yahoo.com/v7/finance/spark?symbols=${encodeURIComponent(symbols)}&range=1d&interval=5m`
     );
-    const results = data?.spark?.result || [];
-    return results.map((r: any) => {
+    const results = (data?.spark?.result || []) as YahooSparkItem[];
+    return results.map((r) => {
       const resp = r?.response?.[0];
       const meta = resp?.meta || {};
-      const close = resp?.close || [];
+      const close = resp?.indicators?.quote?.[0]?.close || [];
       const first = close[0] ?? meta.chartPreviousClose ?? meta.previousClose ?? 0;
       const last = close[close.length - 1] ?? meta.regularMarketPrice ?? 0;
       const pct = first ? ((last - first) / first) * 100 : 0;
       return {
-        symbol: r.symbol || meta.symbol,
-        shortName: meta.shortName || r.symbol,
+        symbol: r.symbol || meta.symbol || "",
+        shortName: meta.shortName || r.symbol || "",
         price: last,
         changePercent: pct,
         direction: pct > 0.001 ? "up" : pct < -0.001 ? "down" : "flat",
@@ -765,7 +837,9 @@ async function fetchSparkBatch(symbols: string[]): Promise<Map<string, TickerIte
         marketTime: m.regularMarketTime ?? null,
       });
     }
-  } catch {}
+  } catch {
+    /* intentional no-op */
+  }
   return out;
 }
 
@@ -793,9 +867,15 @@ async function fetchMovers(kind: "day_gainers" | "day_losers" | "day_losers_acti
     const data = await yfFetch(
       `https://query1.finance.yahoo.com/v1/finance/screener/predefined/saved?scrIds=${kind}&count=8`
     );
-    const rows = data?.finance?.result?.[0]?.quotes || [];
-    return rows.map((r: any) => ({
-      symbol: r.symbol,
+    const rows = (data?.finance?.result?.[0]?.quotes || []) as Array<{
+      symbol?: string;
+      shortName?: string;
+      longName?: string;
+      regularMarketPrice?: number;
+      regularMarketChangePercent?: number;
+    }>;
+    return rows.map((r): TickerItem => ({
+      symbol: r.symbol ?? "",
       shortName: r.shortName || r.longName || r.symbol,
       price: r.regularMarketPrice ?? 0,
       changePercent: r.regularMarketChangePercent ?? 0,
@@ -807,9 +887,13 @@ async function fetchMovers(kind: "day_gainers" | "day_losers" | "day_losers_acti
 async function fetchTrending(): Promise<TickerItem[]> {
   try {
     const data = await yfFetch("https://query1.finance.yahoo.com/v1/finance/trending/US?count=10");
-    const quotes = data?.finance?.result?.[0]?.quotes || [];
-    return quotes.map((q: any) => ({
-      symbol: q.symbol,
+    const quotes = (data?.finance?.result?.[0]?.quotes || []) as Array<{
+      symbol?: string;
+      shortName?: string;
+      longName?: string;
+    }>;
+    return quotes.map((q) => ({
+      symbol: q.symbol ?? "",
       shortName: q.shortName || q.longName || q.symbol,
       price: 0,
       changePercent: 0,
@@ -994,7 +1078,7 @@ const MarketsBoard = memo(({ onSymbolClick }: { onSymbolClick: (s: string) => vo
     setLoading(false);
     setLastUpdate(new Date());
     // countdown de cierre del mercado de EE.UU. desde el tradingPeriod del S&P
-    const sp = (next["america"] || []).find((x) => x.symbol === "^GSPC") as any;
+    const sp = (next["america"] || []).find((x) => x.symbol === "^GSPC");
     const ctp = sp?.sessionEnd;
     if (ctp) {
       const remaining = ctp - Math.floor(Date.now() / 1000);
@@ -1220,7 +1304,7 @@ export default function MarketExplorer() {
 
   useEffect(() => {
     if (activeSymbol) {
-      try { localStorage.setItem("market-last-symbol", activeSymbol); } catch {}
+      try { localStorage.setItem("market-last-symbol", activeSymbol); } catch { /* intentional no-op */ }
     }
   }, [activeSymbol]);
 

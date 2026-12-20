@@ -50,7 +50,9 @@ export function useRiesgos() {
   }, [setRisks]);
 
   const stats = useMemo(() => {
-    let totalExposure = 0, byProbability = { baja: 0, media: 0, alta: 0 }, byImpact = { bajo: 0, medio: 0, alto: 0 };
+    let totalExposure = 0;
+    const byProbability = { baja: 0, media: 0, alta: 0 };
+    const byImpact = { bajo: 0, medio: 0, alto: 0 };
     for (const r of risks) {
       if (r.status !== "aceptado") totalExposure += r.exposure;
       byProbability[r.probability]++;

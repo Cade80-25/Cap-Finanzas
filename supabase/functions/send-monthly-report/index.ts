@@ -7,6 +7,14 @@ const corsHeaders = {
   "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type",
 };
 
+type MonthlyTransaction = {
+  date: string;
+  type: string;
+  amount: number;
+  category?: string;
+  [key: string]: unknown;
+};
+
 serve(async (req) => {
   if (req.method === "OPTIONS") {
     return new Response("ok", { headers: corsHeaders });
@@ -45,13 +53,13 @@ serve(async (req) => {
     const endOfMonth = new Date(reportMonth.getFullYear(), reportMonth.getMonth() + 1, 0);
 
     // Filter transactions for the month
-    const filteredTx = (transactions || []).filter((t: any) => {
+    const filteredTx = (transactions || []).filter((t: MonthlyTransaction) => {
       const d = new Date(t.date);
       return d >= startOfMonth && d <= endOfMonth;
     });
 
     const totals = filteredTx.reduce(
-      (acc: any, t: any) => {
+      (acc: { income: number; expense: number; balance: number }, t: MonthlyTransaction) => {
         if (t.type === "income") acc.income += t.amount;
         else acc.expense += Math.abs(t.amount);
         return acc;
@@ -62,7 +70,7 @@ serve(async (req) => {
 
     // Top categories
     const byCategory: Record<string, { income: number; expense: number }> = {};
-    filteredTx.forEach((t: any) => {
+    filteredTx.forEach((t: MonthlyTransaction) => {
       const cat = t.category || "Sin categoría";
       if (!byCategory[cat]) byCategory[cat] = { income: 0, expense: 0 };
       if (t.type === "income") byCategory[cat].income += t.amount;

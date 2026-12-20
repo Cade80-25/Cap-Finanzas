@@ -118,7 +118,7 @@ export default function QRReceiptScanner({
   const [open, setOpen] = useState(false);
   const [scanning, setScanning] = useState(false);
   const [scannedData, setScannedData] = useState<QRScannedData | null>(null);
-  const scannerRef = useRef<any>(null);
+  const scannerRef = useRef<{ stop: () => unknown; clear: () => unknown } | null>(null);
   const videoRef = useRef<HTMLDivElement>(null);
   const { status, purchasedModes } = useLicense();
 
@@ -133,7 +133,9 @@ export default function QRReceiptScanner({
       try {
         await scannerRef.current.stop();
         scannerRef.current.clear();
-      } catch {}
+      } catch {
+        /* intentional no-op */
+      }
       scannerRef.current = null;
     }
     setScanning(false);

@@ -42,7 +42,7 @@ export function useTTSNotifications() {
     const fullMessage = prefix + message;
     
     try {
-      await speak(fullMessage, voice as any);
+      await speak(fullMessage, voice);
     } catch (err) {
       console.warn('TTS notification failed:', err);
     }

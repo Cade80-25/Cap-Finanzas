@@ -101,10 +101,10 @@ export function useLicense() {
     // Obtener el identificador de maquina (Electron) o el de respaldo (web)
     let machineId = installationId;
     try {
-      const api = (window as any).electron;
+      const api = (window as unknown as { electron?: { getMachineId?: () => Promise<unknown> } }).electron;
       if (api?.getMachineId) {
         const id = await api.getMachineId();
-        if (id) machineId = id;
+        if (id) machineId = String(id);
       }
     } catch {
       // sin Electron: usar el id local
@@ -216,10 +216,8 @@ export function useLicense() {
 
         if (error) {
           // Network or non-2xx
-          const msg =
-            (error as any)?.context?.responseJson?.error ||
-            (error as any)?.message ||
-            "network_error";
+          const e = error as { context?: { responseJson?: { error?: string } }; message?: string };
+          const msg = e?.context?.responseJson?.error || e?.message || "network_error";
           return {
             success: false,
             message: humanizeError(msg),
@@ -257,7 +255,7 @@ export function useLicense() {
           message:
             "¡Licencia activada exitosamente! Tienes acceso completo a Cap Finanzas.",
         };
-      } catch (e: any) {
+      } catch {
         return {
           success: false,
           message:
@@ -286,7 +284,7 @@ export function useLicense() {
 
         if (error) {
           // Distinguish revoked/invalid vs network
-          const status = (error as any)?.context?.status;
+          const status = (error as { context?: { status?: number } })?.context?.status;
           if (status === 401 || status === 403 || status === 404) {
             clearToken();
             setTokenState(null);

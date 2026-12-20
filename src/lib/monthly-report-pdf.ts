@@ -92,7 +92,7 @@ function generateTableHeader(columns: string[]): string[] {
   return columns.map((c) => ({ text: c, style: "tableHeader", fillColor: "#1e293b", color: "white" }));
 }
 
-function generateTableBody(rows: (string | number)[][], styles: string[] = []): any[] {
+function generateTableBody(rows: (string | number)[][], styles: string[] = []): { columns: { text: string; style: string }[] }[] {
   return rows.map((row, rowIdx) => ({
     columns: row.map((cell, colIdx) => ({
       text: String(cell),
@@ -115,7 +115,7 @@ export async function generateMonthlyReportPDF(
   const periodLabel = format(month, "MMMM yyyy", { locale: es });
   const generatedAt = format(new Date(), "dd/MM/yyyy HH:mm", { locale: es });
 
-  const docDefinition: any = {
+  const docDefinition = {
     pageSize: "A4",
     pageMargins: [40, 60, 40, 60],
     defaultStyle: { font: "Roboto", fontSize: 10 },
@@ -208,7 +208,7 @@ export async function generateMonthlyReportPDF(
                   { text: name, style: idx % 2 === 0 ? "tableRowEven" : "tableRowOdd" },
                   { text: formatCurrency(vals.income), style: [idx % 2 === 0 ? "tableRowEven" : "tableRowOdd", "highlightPositive"], alignment: "right" },
                   { text: formatCurrency(vals.expense), style: [idx % 2 === 0 ? "tableRowEven" : "tableRowOdd", "highlightNegative"], alignment: "right" },
-                  { text: formatCurrency(vals.income - vals.expense), style: [idx % 2 === 0 ? "tableRowEven" : "tableRowOdd", "totalRow"], alignment: "right" ],
+                  { text: formatCurrency(vals.income - vals.expense), style: [idx % 2 === 0 ? "tableRowEven" : "tableRowOdd", "totalRow"], alignment: "right" },
                 ],
               })),
           ],

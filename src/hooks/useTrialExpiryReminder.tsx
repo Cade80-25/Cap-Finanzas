@@ -10,6 +10,10 @@ interface TrialInfo {
   mode: "simple" | "traditional";
 }
 
+interface WindowWithTrialToast {
+  __trialToastId?: { id: string; dismiss?: () => void };
+}
+
 export function useTrialExpiryReminder() {
   const { toast } = useToast();
   const [trialInfo, setTrialInfo] = useState<TrialInfo | null>(null);
@@ -79,13 +83,13 @@ export function useTrialExpiryReminder() {
       });
 
       // Store toast ID to allow dismissal
-      (window as any).__trialToastId = toastId;
+      ((window as unknown as WindowWithTrialToast).__trialToastId = toastId);
     }
   }, [trialInfo, dismissed, toast]);
 
   const dismiss = () => {
     setDismissed(true);
-    const toastId = (window as any).__trialToastId;
+    const toastId = (window as unknown as WindowWithTrialToast).__trialToastId;
     if (toastId) {
       // The toast library doesn't expose dismiss, but we can track locally
     }

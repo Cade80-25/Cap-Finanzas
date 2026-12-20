@@ -1,6 +1,22 @@
 import { createClient } from 'npm:@supabase/supabase-js@2';
 import { verifyWebhook, EventName, type PaddleEnv, gatewayFetch } from '../_shared/paddle.ts';
 
+type PaddleTransactionData = {
+  id: string;
+  currencyCode?: string;
+  customerEmail?: string;
+  customData?: { customerEmail?: string };
+  customerId?: string;
+  details?: { totals?: { total?: string | number } };
+  payout?: { totals?: { total?: string | number } };
+  payments?: Array<{
+    errorCode?: string;
+    error?: string | Record<string, unknown>;
+  }>;
+  error?: string | Record<string, unknown>;
+  [key: string]: unknown;
+};
+
 function generateLicenseCode(): string {
   const prefix = 'CF-FULL';
   const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
@@ -62,8 +78,8 @@ async function sendEmail(opts: { to: string; subject: string; html: string }): P
       return { ok: false, error: `Resend ${res.status}: ${txt.slice(0, 300)}` };
     }
     return { ok: true };
-  } catch (e: any) {
-    return { ok: false, error: e?.message || 'Error desconocido al enviar email' };
+  } catch (e) {
+    return { ok: false, error: e instanceof Error ? e.message : 'Error desconocido al enviar email' };
   }
 }
 
@@ -115,7 +131,7 @@ async function sendLicenseDeliveryIssueEmail(email: string, code: string, errorS
   });
 }
 
-async function resolveCustomerEmail(data: any, env: PaddleEnv): Promise<string> {
+async function resolveCustomerEmail(data: PaddleTransactionData, env: PaddleEnv): Promise<string> {
   let email = data.customData?.customerEmail || data.customerEmail || '';
   if (!email && data.customerId) {
     try {
@@ -129,9 +145,9 @@ async function resolveCustomerEmail(data: any, env: PaddleEnv): Promise<string> 
   return email;
 }
 
-async function handleTransactionCompleted(data: any, env: PaddleEnv) {
+async function handleTransactionCompleted(data: PaddleTransactionData, env: PaddleEnv) {
   const txnId = data.id;
-  const totalRaw = data.details?.totals?.total || data.payout?.totals?.total || '0';
+  const totalRaw = String(data.details?.totals?.total || data.payout?.totals?.total || '0');
   const amount = parseFloat(totalRaw) / 100;
   const currency = (data.currencyCode || 'USD').toUpperCase();
   const supabase = getSupabase();
@@ -188,9 +204,9 @@ async function handleTransactionCompleted(data: any, env: PaddleEnv) {
   }
 }
 
-async function handleTransactionPaymentFailed(data: any, env: PaddleEnv) {
+async function handleTransactionPaymentFailed(data: PaddleTransactionData, env: PaddleEnv) {
   const txnId = data.id;
-  const totalRaw = data.details?.totals?.total || '0';
+  const totalRaw = String(data.details?.totals?.total || '0');
   const amount = parseFloat(totalRaw) / 100;
   const currency = (data.currencyCode || 'USD').toUpperCase();
   const supabase = getSupabase();
@@ -201,8 +217,9 @@ async function handleTransactionPaymentFailed(data: any, env: PaddleEnv) {
   // Try to extract decline reason from Paddle payload
   const lastPayment = Array.isArray(data.payments) ? data.payments[data.payments.length - 1] : null;
   const errorObj = lastPayment?.errorCode || lastPayment?.error || data.error || {};
-  const rawCode = typeof errorObj === 'string' ? errorObj : errorObj?.code;
-  const rawReason = typeof errorObj === 'string' ? errorObj : (errorObj?.detail || errorObj?.message || lastPayment?.status);
+  const errorRecord = typeof errorObj === 'string' ? {} : (errorObj as Record<string, unknown>);
+  const rawCode = typeof errorObj === 'string' ? errorObj : (errorRecord.code as string | undefined);
+  const rawReason = typeof errorObj === 'string' ? errorObj : ((errorRecord.detail as string | undefined) || (errorRecord.message as string | undefined) || (lastPayment as { status?: string })?.status);
   const reason = summarizeFailure(rawCode, rawReason);
 
   // Upsert order as failed (idempotent on paddle_txn_id)

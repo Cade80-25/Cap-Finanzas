@@ -81,7 +81,7 @@ Deno.serve(async (req) => {
       status: 200,
       headers: { ...corsHeaders, 'Content-Type': 'application/json' },
     });
-  } catch (e: any) {
+  } catch (e) {
     console.error('purchase-status error:', e);
     // Never leak internals; return the safe generic shape.
     return genericResponse();

@@ -16,8 +16,8 @@ export const MAX_BACKUP_BYTES = MAX_RAW_BYTES;
 export function sanitizeString(input: unknown, maxLen = MAX_STRING_LEN): string {
   if (input == null) return "";
   let s = String(input);
-  // remove control chars except \t \n \r
-  s = s.replace(/[\x00-\x08\x0B\x0C\x0E-\x1F\x7F]/g, "");
+  // remove control chars
+  s = s.replace(/[^\x20-\x7E\u00A0-\uFFFF]/g, "");
   // strip HTML tags (defense vs PDF/HTML export injection)
   s = s.replace(/<[^>]*>/g, "");
   // neutralize javascript: / data: URIs in plain text

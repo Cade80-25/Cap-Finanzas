@@ -19,7 +19,7 @@ interface LogEntry {
   type: "info" | "warn" | "error" | "action";
   category: string;
   message: string;
-  data?: any;
+  data?: unknown;
 }
 
 const defaultSettings: AdvancedSettings = {
@@ -46,7 +46,7 @@ export function useAdvancedFeatures() {
     type: LogEntry["type"],
     category: string,
     message: string,
-    data?: any
+    data?: unknown
   ) => {
     if (!settings.dataLogging) return;
     
@@ -119,7 +119,7 @@ export function useAdvancedFeatures() {
       await new Promise(resolve => setTimeout(resolve, 1500));
       
       // Get all cap-finanzas data
-      const allData: Record<string, any> = {};
+      const allData: Record<string, unknown> = {};
       for (let i = 0; i < localStorage.length; i++) {
         const key = localStorage.key(i);
         if (key?.startsWith("cap-finanzas-")) {
@@ -214,7 +214,7 @@ export function useAdvancedFeatures() {
   }, []);
 
   // Log user actions (can be called from other components)
-  const logAction = useCallback((action: string, details?: any) => {
+  const logAction = useCallback((action: string, details?: unknown) => {
     addLog("action", "Usuario", action, details);
   }, [addLog]);
 
