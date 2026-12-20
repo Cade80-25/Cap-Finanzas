@@ -13,6 +13,10 @@ import {
   FilePlus2,
   ChevronDown,
   ChevronUp,
+  Building2,
+  Mail,
+  Phone,
+  MapPin,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
@@ -48,6 +52,8 @@ import { useFacturacion, InvoiceItem, InvoiceType, InvoiceStatus } from "@/hooks
 import { useCuentasCorrientes } from "@/hooks/useCuentasCorrientes";
 import { useModuleIntegration } from "@/hooks/useModuleIntegration";
 import { CheckCircle2 } from "lucide-react";
+import { loadEmpresa } from "@/lib/empresa-storage";
+import { CompanyData } from "@/types/empresa";
 
 const MONEY = (n: number) =>
   `$${(Number.isFinite(n) ? n : 0).toLocaleString("es-UY", {
@@ -72,6 +78,8 @@ const STATUS_COLOR: Record<InvoiceStatus, string> = {
   pagada: "bg-green-100 text-green-800",
   anulada: "bg-gray-100 text-gray-800",
 };
+
+// Datos de empresa para personalizar documentos (cargados dentro del componente)
 
 interface ItemRow {
   id: string;
@@ -103,6 +111,9 @@ export default function Facturacion() {
   } = useFacturacion();
   const { contacts } = useCuentasCorrientes();
   const { postInvoice, isPosted } = useModuleIntegration();
+
+  // Datos de empresa para personalizar documentos
+  const [empresa] = useState<CompanyData>(loadEmpresa);
 
   const [tab, setTab] = useState<string>("facturas");
   const [createOpen, setCreateOpen] = useState(false);
@@ -680,7 +691,40 @@ export default function Facturacion() {
           {detailInvoice && (
             <>
               <DialogHeader>
-                <DialogTitle className="flex items-center gap-2">
+                {empresa && (
+                  <div className="flex flex-col items-start gap-1 mb-3">
+                    {empresa.mostrarLogo && empresa.logo && (
+                      <img
+                        src={empresa.logo}
+                        alt="Logo empresa"
+                        className="h-8 w-auto rounded"
+                      />
+                    )}
+                    <div className="flex items-center gap-2">
+                      <span className="text-sm font-bold text-foreground">
+                        {empresa.nombre}
+                      </span>
+                      {empresa.mostrarDatosFiscales && empresa.cuitRut && (
+                        <span className="text-xs text-muted-foreground">
+                          {empresa.cuitRut}
+                        </span>
+                      )}
+                    </div>
+                    {empresa.mostrarDatosFiscales && (
+                      <div className="flex items-center gap-1 text-xs text-muted-foreground">
+                        {empresa.direccion && (
+                          <span>{empresa.direccion}</span>
+                        )}
+                        {empresa.ciudad && <span>· {empresa.ciudad}</span>}
+                        {empresa.telefono && (
+                          <span>· {empresa.telefono}</span>
+                        )}
+                        {empresa.email && <span>· {empresa.email}</span>}
+                      </div>
+                    )}
+                  </div>
+                )}
+                <DialogTitle className="flex items-center gap-2 mt-2">
                   <FileText className="h-5 w-5" />
                   {detailInvoice.number}
                 </DialogTitle>

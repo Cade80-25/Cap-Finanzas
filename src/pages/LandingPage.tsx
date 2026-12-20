@@ -122,9 +122,17 @@ function DownloadButton({ label, icon: Icon, href, disabled, disabledReason, onC
   const { status } = useLicense();
   const hasAccess = status === "active" || status === "trial";
 
+  // Verificar si se aceptaron los términos de descarga
+  const terminosAceptados = localStorage.getItem("cap-finanzas-terminos-aceptados") === "1";
+
   const handleClick = (e: React.MouseEvent) => {
     if (!hasAccess) {
       e.preventDefault();
+      return;
+    }
+    if (!terminosAceptados) {
+      e.preventDefault();
+      window.location.href = "/terminos-descarga";
       return;
     }
     onClick?.();
@@ -135,22 +143,27 @@ function DownloadButton({ label, icon: Icon, href, disabled, disabledReason, onC
       size="lg"
       variant={hasAccess ? "default" : "secondary"}
       className="w-full gap-2 h-12 px-4 flex items-center justify-center text-base shadow-lg transition-all"
-      disabled={!hasAccess}
+      disabled={!hasAccess || !terminosAceptados}
       onClick={handleClick}
       asChild
     >
       <a
-        href={hasAccess ? href : "#"}
+        href={hasAccess && terminosAceptados ? href : "#"}
         target="_blank"
         rel="noopener noreferrer"
         onClick={handleClick}
       >
         <Icon className="h-5 w-5" />
-        {label}
+        {!terminosAceptados ? "Aceptar términos y descargar" : label}
       </a>
       {!hasAccess && (
         <span className="text-xs text-muted-foreground ml-2">
           {disabledReason || "Requiere licencia activa"}
+        </span>
+      )}
+      {!terminosAceptados && hasAccess && (
+        <span className="text-xs text-amber-600 ml-2">
+          ⚠️ Requiere aceptar términos antes de descargar
         </span>
       )}
     </Button>
