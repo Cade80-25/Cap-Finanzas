@@ -36,6 +36,8 @@ const LicenseGenerator = lazy(() => import("./pages/LicenseGenerator"));
 const Admin = lazy(() => import("./pages/Admin"));
 const Privacidad = lazy(() => import("./pages/Privacidad"));
 const Terminos = lazy(() => import("./pages/Terminos"));
+const TerminosDescarga = lazy(() => import("./pages/TerminosDescarga"));
+const AyudaLegal = lazy(() => import("./pages/AyudaLegal"));
 const PaddleStatus = lazy(() => import("./pages/PaddleStatus"));
 const Comparativa = lazy(() => import("./pages/Comparativa"));
 const Articulo = lazy(() => import("./pages/Articulo"));
@@ -141,6 +143,9 @@ const App = () => (
                   <Route path="/checkout/success" element={<CheckoutSuccess />} />
                   <Route path="/privacidad" element={<Privacidad />} />
                   <Route path="/terminos" element={<Terminos />} />
+                  <Route path="/terminos-descarga" element={<TerminosDescarga />} />
+                  <Route path="/descarga" element={<TerminosDescarga />} />
+                  <Route path="/ayuda-legal" element={<AyudaLegal />} />
                   <Route path="/license-generator" element={<LicenseGenerator />} />
                   <Route path="/paddle-status" element={<PaddleStatus />} />
                   <Route path="/unsubscribe" element={<Unsubscribe />} />
