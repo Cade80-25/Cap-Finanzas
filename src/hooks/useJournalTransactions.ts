@@ -41,7 +41,7 @@ function asNumber(v: unknown): number {
   return Number.isFinite(n) ? n : 0;
 }
 
-function normalizeTransaction(raw: any, index: number): JournalTransaction | null {
+function normalizeTransaction(raw: Record<string, unknown>, index: number): JournalTransaction | null {
   if (!raw || typeof raw !== "object") return null;
 
   const date = String(raw.date ?? raw.fecha ?? "").slice(0, 10);
@@ -79,10 +79,10 @@ function normalizeTransaction(raw: any, index: number): JournalTransaction | nul
     credit,
     price: price && price > 0 ? price : undefined,
     quantity: quantity && quantity > 0 ? quantity : undefined,
-    creditor: raw.creditor ?? raw.acreedor ?? undefined,
-    notes: raw.notes ?? raw.notas ?? undefined,
-    subcategory: raw.subcategory ?? raw.subcategoria ?? undefined,
-    calcExpression: raw.calcExpression ?? raw.expresion ?? undefined,
+    creditor: (raw.creditor ?? raw.acreedor) as string | undefined,
+    notes: (raw.notes ?? raw.notas) as string | undefined,
+    subcategory: (raw.subcategory ?? raw.subcategoria) as string | undefined,
+    calcExpression: (raw.calcExpression ?? raw.expresion) as string | undefined,
   };
 }
 
@@ -96,7 +96,7 @@ function getStoredTransactions(): JournalTransaction[] {
       if (Array.isArray(parsed) && parsed.length > 0) {
         return parsed;
       }
-    } catch {}
+      } catch { /* ignore parse errors */ }
   }
   
   // Si no hay datos en la key principal, buscar en legacy
@@ -118,7 +118,7 @@ function getStoredTransactions(): JournalTransaction[] {
         localStorage.setItem(JOURNAL_KEY, JSON.stringify(sorted));
         return sorted;
       }
-    } catch {}
+    } catch { /* ignore parse errors */ }
   }
   
   return [];

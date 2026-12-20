@@ -61,7 +61,7 @@ export default function LicenseGenerator() {
       if (error) throw error;
       toast({ title: "Email enviado", description: `Licencia enviada a ${email}` });
       return true;
-    } catch (err: any) {
+    } catch (err) {
       toast({
         title: "Error al enviar email",
         description: err.message || "No se pudo enviar el correo",
@@ -85,7 +85,7 @@ export default function LicenseGenerator() {
         if (data?.error) throw new Error(data.error);
         setLicenses((data?.licenses ?? []) as LicenseRow[]);
         setAuthenticated(true);
-      } catch (err: any) {
+      } catch (err) {
         setAuthenticated(false);
         toast({ title: "No se pudo conectar", description: err.message, variant: "destructive" });
       } finally {
@@ -141,7 +141,7 @@ export default function LicenseGenerator() {
       setCustomerName("");
       setCustomerRef("");
       await loadLicenses();
-    } catch (err: any) {
+    } catch (err) {
       toast({ title: "Error al generar", description: err.message, variant: "destructive" });
     } finally {
       setGenerating(false);
@@ -153,7 +153,7 @@ export default function LicenseGenerator() {
       await adminCall({ action: "set-license-revoked", code, revoked });
       toast({ title: revoked ? "Licencia revocada" : "Licencia reactivada", description: code });
       await loadLicenses();
-    } catch (err: any) {
+    } catch (err) {
       toast({ title: "No se pudo actualizar", description: err.message, variant: "destructive" });
     }
   };

@@ -39,7 +39,7 @@ interface LogEntry {
   type: "info" | "warn" | "error" | "action";
   category: string;
   message: string;
-  data?: any;
+  data?: unknown;
 }
 
 interface LogsDialogProps {

@@ -4,14 +4,11 @@
 import pkg from "../../package.json";
 
 export const APP_VERSION: string = pkg.version;
-export const GITHUB_OWNER = "Cade80-25";
-export const GITHUB_REPO = "Cap-Finanzas";
-export const GITHUB_RELEASES_URL = `https://github.com/${GITHUB_OWNER}/${GITHUB_REPO}/releases`;
-export const GITHUB_LATEST_RELEASE_URL = `${GITHUB_RELEASES_URL}/latest`;
+export const DL_BASE = "https://capfinanzas.com";
 
-/** URL directa a un asset de una versión específica (default: la actual). */
+/** URL directa de descarga desde capfinanzas.com (sin GitHub). */
 export const releaseAssetUrl = (file: string, version: string = APP_VERSION) =>
-  `https://github.com/${GITHUB_OWNER}/${GITHUB_REPO}/releases/download/v${version}/${file}`;
+  `${DL_BASE}/${file}`;
 
 /** Nombres de los instaladores que produce electron-builder por defecto. */
 export const installerFiles = (version: string = APP_VERSION) => ({

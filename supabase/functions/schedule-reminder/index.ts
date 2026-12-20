@@ -16,7 +16,7 @@ const ALLOWED_METHODS = new Set(["email", "sms", "push"]);
 function sanitizePlainText(input: string): string {
   return input
     .replace(/<[^>]*>/g, "") // strip tags
-    .replace(/[\u0000-\u001F\u007F]/g, " ") // strip control chars
+    .replace(/[^\x20-\x7E\u00A0-\uFFFF]/g, " ") // strip non-printable / control chars
     .replace(/\s+/g, " ")
     .trim();
 }

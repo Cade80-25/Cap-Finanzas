@@ -18,7 +18,7 @@ import {
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Badge } from "@/components/ui/badge";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
-import { useJournalTransactions } from "@/hooks/useJournalTransactions";
+import { useJournalTransactions, type JournalTransaction } from "@/hooks/useJournalTransactions";
 import { useLocalStorage } from "@/hooks/useLocalStorage";
 import { useSimpleAccountingData } from "@/hooks/useSimpleAccountingData";
 import { useCategories } from "@/hooks/useCategories";
@@ -71,7 +71,7 @@ interface SimpleTransactionFormProps {
   defaultType?: "income" | "expense";
   editing?: EditingTransaction | null;
   qrPrefill?: QRPrefillData | null;
-  allTransactions?: any[];
+  allTransactions?: JournalTransaction[];
 }
 
 function SimpleTransactionForm({ onClose, defaultType = "expense", editing, qrPrefill, allTransactions = [] }: SimpleTransactionFormProps) {
@@ -714,7 +714,7 @@ export function SimpleTransactionsView() {
         notes: r.notas,
         createdAt: now,
       }));
-      setTransactions(prev => [...imported, ...prev] as any);
+      setTransactions(prev => [...imported, ...prev] as unknown as JournalTransaction[]);
       toast.success(`Importados ${imported.length} movimientos`);
     } catch (err) {
       toast.error("Error al importar: " + (err as Error).message);
@@ -867,7 +867,7 @@ export function SimpleTransactionsView() {
                 <CardTitle>Historial</CardTitle>
                 <CardDescription>Todos tus movimientos</CardDescription>
               </div>
-              <Tabs value={filter} onValueChange={v => setFilter(v as any)}>
+              <Tabs value={filter} onValueChange={v => setFilter(v as "all" | "income" | "expense")}>
                 <TabsList>
                   <TabsTrigger value="all">Todos</TabsTrigger>
                   <TabsTrigger value="income">Ingresos</TabsTrigger>
@@ -1018,7 +1018,7 @@ export function SimpleTransactionsView() {
                   </PopoverContent>
                 </Popover>
                 <Select value={groupBy} onValueChange={v => {
-                  setGroupBy(v as any);
+                  setGroupBy(v as "none" | "day" | "month" | "year");
                   if (v === "none" && (sortBy === "net-desc" || sortBy === "net-asc")) setSortBy("date-desc");
                 }}>
                   <SelectTrigger className="w-full sm:w-[180px]">
@@ -1031,7 +1031,7 @@ export function SimpleTransactionsView() {
                     <SelectItem value="year">Por año</SelectItem>
                   </SelectContent>
                 </Select>
-                <Select value={sortBy} onValueChange={v => setSortBy(v as any)}>
+                <Select value={sortBy} onValueChange={v => setSortBy(v as "date-desc" | "date-asc" | "amount-desc" | "amount-asc" | "net-desc" | "net-asc")}>
                   <SelectTrigger className="w-full sm:w-[180px]">
                     <SelectValue placeholder="Ordenar" />
                   </SelectTrigger>

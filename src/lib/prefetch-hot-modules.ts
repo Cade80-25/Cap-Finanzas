@@ -24,7 +24,7 @@ const TASKS: PrefetchTask[] = [
 ];
 
 const ric: (cb: () => void, opts?: { timeout: number }) => number =
-  (typeof window !== "undefined" && (window as any).requestIdleCallback) ||
+  (typeof window !== "undefined" && (window as unknown as { requestIdleCallback?: typeof requestIdleCallback }).requestIdleCallback) ||
   ((cb: () => void) => window.setTimeout(cb, 200));
 
 let started = false;
@@ -34,7 +34,7 @@ export function prefetchHotModules() {
   started = true;
 
   // Respetar conexiones lentas / ahorro de datos.
-  const conn = (navigator as any).connection;
+  const conn = (navigator as unknown as { connection?: { saveData?: boolean; effectiveType?: string } }).connection;
   if (conn?.saveData) return;
   if (conn?.effectiveType && /(^|-)2g$/.test(conn.effectiveType)) return;
 

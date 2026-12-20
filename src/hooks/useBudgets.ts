@@ -12,7 +12,7 @@ export type BudgetItem = {
 const BUDGETS_KEY = "cap-finanzas-presupuesto";
 const LEGACY_BUDGET_KEYS = ["cap-finanzas-presupuesto-v2"];
 
-function normalizeBudgetItem(raw: any): BudgetItem | null {
+function normalizeBudgetItem(raw: Record<string, unknown>): BudgetItem | null {
   if (!raw || typeof raw !== "object") return null;
 
   // Formato actual (v2)

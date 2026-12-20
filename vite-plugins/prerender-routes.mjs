@@ -91,7 +91,6 @@ export default function prerenderRoutes() {
         writeFileSync(join(dir, "index.html"), html, "utf8");
         emitted.push(`${route.path}/index.html`);
       }
-      // eslint-disable-next-line no-console
       console.log(
         `\n[prerender] Emitted ${emitted.length} route snapshots:\n  ${emitted.join("\n  ")}\n`
       );

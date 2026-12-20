@@ -11,7 +11,7 @@ export interface ImportedTransaction {
   notas?: string;
 }
 
-function parseNumber(v: any): number {
+function parseNumber(v: unknown): number {
   if (v == null || v === "") return 0;
   if (typeof v === "number") return v;
   const s = String(v).replace(/\s/g, "").replace(",", ".");
@@ -19,7 +19,7 @@ function parseNumber(v: any): number {
   return isNaN(n) ? 0 : n;
 }
 
-function normTipo(v: any): "income" | "expense" {
+function normTipo(v: unknown): "income" | "expense" {
   const s = String(v || "").toLowerCase();
   if (s.includes("ingreso") || s.includes("income") || s === "in") return "income";
   return "expense";

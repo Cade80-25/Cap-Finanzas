@@ -1,4 +1,5 @@
 import { Toaster } from "@/components/ui/toaster";
+import { HelmetProvider } from "react-helmet-async";
 import { PlanGuard } from "@/components/PlanGuard";
 import Bolsas from "@/pages/Bolsas";
 import { Toaster as Sonner } from "@/components/ui/sonner";
@@ -72,19 +73,24 @@ const TPV = lazy(() => import("./pages/TPV"));
 const GestionDocumental = lazy(() => import("./pages/GestionDocumental"));
 const BusinessIntelligence = lazy(() => import("./pages/BusinessIntelligence"));
 const MarketingVentas = lazy(() => import("./pages/MarketingVentas"));
+const EmpresaUsuarios = lazy(() => import("./pages/EmpresaUsuarios"));
+const BancaSincronizacion = lazy(() => import("./pages/BancaSincronizacion"));
 
 const queryClient = new QueryClient();
 
 const isElectron =
   typeof window !== "undefined" &&
-  typeof (window as any).electron !== "undefined";
+  typeof (window as unknown as { electron?: unknown }).electron !== "undefined";
 
 const isFileProtocol =
   typeof window !== "undefined" && window.location?.protocol === "file:";
 
 const isNativeMobile =
   typeof window !== "undefined" &&
-  Boolean((window as any).Capacitor?.isNativePlatform?.());
+  Boolean(
+    (window as unknown as { Capacitor?: { isNativePlatform?: () => boolean } })
+      .Capacitor?.isNativePlatform?.(),
+  );
 
 const Router = isElectron || isFileProtocol || isNativeMobile ? HashRouter : BrowserRouter;
 
@@ -118,99 +124,103 @@ const PageFallback = () => (
 );
 
 const App = () => (
-  <QueryClientProvider client={queryClient}>
-    <ThemeProvider attribute="class" defaultTheme="system" enableSystem>
-      <TooltipProvider>
-        <WalletProvider>
-        <NotificationProvider>
-          <Toaster />
-          <Sonner />
-          <Router>
-            <Suspense fallback={<PageFallback />}>
-              <Routes>
-                {/* Landing page y rutas públicas */}
-                <Route path="/landing" element={<LandingPage />} />
-                <Route path="/comparativa" element={<Comparativa />} />
-                <Route path="/checkout/success" element={<CheckoutSuccess />} />
-                <Route path="/privacidad" element={<Privacidad />} />
-                <Route path="/terminos" element={<Terminos />} />
-                <Route path="/license-generator" element={<LicenseGenerator />} />
-                <Route path="/paddle-status" element={<PaddleStatus />} />
-                <Route path="/unsubscribe" element={<Unsubscribe />} />
+  <HelmetProvider>
+    <QueryClientProvider client={queryClient}>
+      <ThemeProvider attribute="class" defaultTheme="system" enableSystem>
+        <TooltipProvider>
+          <WalletProvider>
+          <NotificationProvider>
+            <Toaster />
+            <Sonner />
+            <Router>
+              <Suspense fallback={<PageFallback />}>
+                <Routes>
+                  {/* Landing page y rutas públicas */}
+                  <Route path="/landing" element={<LandingPage />} />
+                  <Route path="/comparativa" element={<Comparativa />} />
+                  <Route path="/checkout/success" element={<CheckoutSuccess />} />
+                  <Route path="/privacidad" element={<Privacidad />} />
+                  <Route path="/terminos" element={<Terminos />} />
+                  <Route path="/license-generator" element={<LicenseGenerator />} />
+                  <Route path="/paddle-status" element={<PaddleStatus />} />
+                  <Route path="/unsubscribe" element={<Unsubscribe />} />
 
-                {/* App principal */}
-                <Route
-                  path="/"
-                  element={<RootRoute />}
-                >
-                  <Route path="aprender/articulos/:slug" element={<Articulo />} />
-                  <Route index element={<Dashboard />} />
-                  <Route path="dashboard" element={<Dashboard />} />
-                  <Route path="transacciones" element={<Transacciones />} />
-                  <Route path="calendario" element={<Calendario />} />
-                  <Route path="presupuesto" element={<Presupuesto />} />
-                  <Route path="monedas" element={<Monedas />} />
-                  <Route path="categorias" element={<PlanGuard feature="categories"><Categorias /></PlanGuard>} />
-                  <Route path="resumen" element={<Resumen />} />
-                  <Route path="contabilidad" element={<PlanGuard feature="accounting"><Contabilidad /></PlanGuard>} />
-                  <Route path="cuentas-corrientes" element={<PlanGuard feature="cuentasCorrientes"><CuentasCorrientes /></PlanGuard>} />
-                  <Route path="facturacion" element={<PlanGuard feature="facturacion"><Facturacion /></PlanGuard>} />
-                  <Route path="rrhh" element={<PlanGuard feature="rrhh"><RRHH /></PlanGuard>} />
-                  <Route path="fabricacion" element={<PlanGuard feature="fabricacion"><Fabricacion /></PlanGuard>} />
-                  <Route path="automatizacion" element={<PlanGuard feature="automatizacion"><Automatizacion /></PlanGuard>} />
-                  <Route path="activos" element={<PlanGuard feature="activos"><Activos /></PlanGuard>} />
-                  <Route path="inventario" element={<PlanGuard feature="inventario"><Inventario /></PlanGuard>} />
-                  <Route path="banca" element={<PlanGuard feature="banca"><Banca /></PlanGuard>} />
-                  <Route path="analitica" element={<PlanGuard feature="analitica"><ContabilidadAnalitica /></PlanGuard>} />
-                  <Route path="tesoreria" element={<PlanGuard feature="tesoreria"><Tesoreria /></PlanGuard>} />
-                  <Route path="inmobiliaria" element={<PlanGuard feature="inmobiliaria"><Inmobiliaria /></PlanGuard>} />
-                  <Route path="analisis" element={<PlanGuard feature="analisis"><AnalisisFinanciero /></PlanGuard>} />
-                  <Route path="trading" element={<PlanGuard feature="trading"><TradingJournal /></PlanGuard>} />
-                  <Route path="gastos" element={<PlanGuard feature="gastos"><Gastos /></PlanGuard>} />
-                  <Route path="contratos" element={<PlanGuard feature="contratos"><Contratos /></PlanGuard>} />
-                  <Route path="calidad" element={<PlanGuard feature="calidad"><Calidad /></PlanGuard>} />
-                  <Route path="mantenimiento" element={<PlanGuard feature="mantenimiento"><Mantenimiento /></PlanGuard>} />
-                  <Route path="flota" element={<PlanGuard feature="flota"><Flota /></PlanGuard>} />
-                  <Route path="alquiler" element={<PlanGuard feature="alquiler"><Alquiler /></PlanGuard>} />
-                  <Route path="seguros" element={<PlanGuard feature="seguros"><Seguros /></PlanGuard>} />
-                  <Route path="auditoria" element={<PlanGuard feature="auditoria"><Auditoria /></PlanGuard>} />
-                  <Route path="aprobaciones" element={<PlanGuard feature="aprobaciones"><Aprobaciones /></PlanGuard>} />
-                  <Route path="riesgos" element={<PlanGuard feature="riesgos"><Riesgos /></PlanGuard>} />
-                  <Route path="financiamiento" element={<PlanGuard feature="financiamiento"><Financiamiento /></PlanGuard>} />
-                  <Route path="proyectos" element={<PlanGuard feature="proyectos"><GestionProyectos /></PlanGuard>} />
-                  <Route path="startups" element={<PlanGuard feature="startups"><Startups /></PlanGuard>} />
-                  <Route path="comercio" element={<PlanGuard feature="comercio"><ComercioExterior /></PlanGuard>} />
-                  <Route path="crm" element={<PlanGuard feature="crm"><CrmLigero /></PlanGuard>} />
-                  <Route path="tpv" element={<PlanGuard feature="tpv"><TPV /></PlanGuard>} />
-                  <Route path="documentos" element={<PlanGuard feature="documentos"><GestionDocumental /></PlanGuard>} />
-                  <Route path="bi" element={<PlanGuard feature="bi"><BusinessIntelligence /></PlanGuard>} />
-                  <Route path="marketing" element={<PlanGuard feature="marketing"><MarketingVentas /></PlanGuard>} />
-                  <Route path="bolsas" element={<PlanGuard feature="markets"><Bolsas /></PlanGuard>} />
-                  <Route path="aprender" element={<Aprender />} />
-                  <Route path="notificaciones" element={<Notificaciones />} />
-                  <Route path="ajustes" element={<Ajustes />} />
-                  <Route path="instalar" element={<Instalar />} />
-                  {/* Redirecciones legacy: rutas antiguas → nuevas agrupadas */}
-                  <Route path="consolidado" element={<PlanGuard feature="consolidated"><Resumen /></PlanGuard>} />
-                  <Route path="libro-diario" element={<PlanGuard feature="journal"><Contabilidad /></PlanGuard>} />
-                  <Route path="libro-mayor" element={<PlanGuard feature="ledger"><Contabilidad /></PlanGuard>} />
-                  <Route path="balance" element={<PlanGuard feature="balance"><Contabilidad /></PlanGuard>} />
-                  <Route path="resultados" element={<PlanGuard feature="incomeStatement"><Contabilidad /></PlanGuard>} />
-                  <Route path="enciclopedia" element={<Aprender />} />
-                  <Route path="recomendaciones" element={<Aprender />} />
-                  <Route path="manual" element={<Aprender />} />
-                  <Route path="cuenta" element={<Ajustes />} />
-                  <Route path="configuracion" element={<Ajustes />} />
-                </Route>
-                <Route path="*" element={<NotFound />} />
-              </Routes>
-            </Suspense>
-          </Router>
-        </NotificationProvider>
-        </WalletProvider>
-      </TooltipProvider>
-    </ThemeProvider>
-  </QueryClientProvider>
+                  {/* App principal */}
+                  <Route
+                    path="/"
+                    element={<RootRoute />}
+                  >
+                    <Route path="aprender/articulos/:slug" element={<Articulo />} />
+                    <Route index element={<Dashboard />} />
+                    <Route path="dashboard" element={<Dashboard />} />
+                    <Route path="transacciones" element={<Transacciones />} />
+                    <Route path="calendario" element={<Calendario />} />
+                    <Route path="presupuesto" element={<Presupuesto />} />
+                    <Route path="monedas" element={<Monedas />} />
+                    <Route path="categorias" element={<PlanGuard feature="categories"><Categorias /></PlanGuard>} />
+                    <Route path="resumen" element={<Resumen />} />
+                    <Route path="contabilidad" element={<PlanGuard feature="accounting"><Contabilidad /></PlanGuard>} />
+                    <Route path="cuentas-corrientes" element={<PlanGuard feature="cuentasCorrientes"><CuentasCorrientes /></PlanGuard>} />
+                    <Route path="facturacion" element={<PlanGuard feature="facturacion"><Facturacion /></PlanGuard>} />
+                    <Route path="rrhh" element={<PlanGuard feature="rrhh"><RRHH /></PlanGuard>} />
+                    <Route path="fabricacion" element={<PlanGuard feature="fabricacion"><Fabricacion /></PlanGuard>} />
+                    <Route path="automatizacion" element={<PlanGuard feature="automatizacion"><Automatizacion /></PlanGuard>} />
+                    <Route path="activos" element={<PlanGuard feature="activos"><Activos /></PlanGuard>} />
+                    <Route path="inventario" element={<PlanGuard feature="inventario"><Inventario /></PlanGuard>} />
+                    <Route path="banca" element={<PlanGuard feature="banca"><Banca /></PlanGuard>} />
+                    <Route path="analitica" element={<PlanGuard feature="analitica"><ContabilidadAnalitica /></PlanGuard>} />
+                    <Route path="tesoreria" element={<PlanGuard feature="tesoreria"><Tesoreria /></PlanGuard>} />
+                    <Route path="inmobiliaria" element={<PlanGuard feature="inmobiliaria"><Inmobiliaria /></PlanGuard>} />
+                    <Route path="analisis" element={<PlanGuard feature="analisis"><AnalisisFinanciero /></PlanGuard>} />
+                    <Route path="trading" element={<PlanGuard feature="trading"><TradingJournal /></PlanGuard>} />
+                    <Route path="gastos" element={<PlanGuard feature="gastos"><Gastos /></PlanGuard>} />
+                    <Route path="contratos" element={<PlanGuard feature="contratos"><Contratos /></PlanGuard>} />
+                    <Route path="calidad" element={<PlanGuard feature="calidad"><Calidad /></PlanGuard>} />
+                    <Route path="mantenimiento" element={<PlanGuard feature="mantenimiento"><Mantenimiento /></PlanGuard>} />
+                    <Route path="flota" element={<PlanGuard feature="flota"><Flota /></PlanGuard>} />
+                    <Route path="alquiler" element={<PlanGuard feature="alquiler"><Alquiler /></PlanGuard>} />
+                    <Route path="seguros" element={<PlanGuard feature="seguros"><Seguros /></PlanGuard>} />
+                    <Route path="auditoria" element={<PlanGuard feature="auditoria"><Auditoria /></PlanGuard>} />
+                    <Route path="aprobaciones" element={<PlanGuard feature="aprobaciones"><Aprobaciones /></PlanGuard>} />
+                    <Route path="riesgos" element={<PlanGuard feature="riesgos"><Riesgos /></PlanGuard>} />
+                    <Route path="financiamiento" element={<PlanGuard feature="financiamiento"><Financiamiento /></PlanGuard>} />
+                    <Route path="proyectos" element={<PlanGuard feature="proyectos"><GestionProyectos /></PlanGuard>} />
+                    <Route path="startups" element={<PlanGuard feature="startups"><Startups /></PlanGuard>} />
+                    <Route path="comercio" element={<PlanGuard feature="comercio"><ComercioExterior /></PlanGuard>} />
+                    <Route path="crm" element={<PlanGuard feature="crm"><CrmLigero /></PlanGuard>} />
+                    <Route path="tpv" element={<PlanGuard feature="tpv"><TPV /></PlanGuard>} />
+                    <Route path="documentos" element={<PlanGuard feature="documentos"><GestionDocumental /></PlanGuard>} />
+                    <Route path="empresa/usuarios" element={<PlanGuard feature="documentos"><EmpresaUsuarios /></PlanGuard>} />
+                    <Route path="banca/sincronizacion" element={<PlanGuard feature="banca"><BancaSincronizacion /></PlanGuard>} />
+                    <Route path="bi" element={<PlanGuard feature="bi"><BusinessIntelligence /></PlanGuard>} />
+                    <Route path="marketing" element={<PlanGuard feature="marketing"><MarketingVentas /></PlanGuard>} />
+                    <Route path="bolsas" element={<PlanGuard feature="markets"><Bolsas /></PlanGuard>} />
+                    <Route path="aprender" element={<Aprender />} />
+                    <Route path="notificaciones" element={<Notificaciones />} />
+                    <Route path="ajustes" element={<Ajustes />} />
+                    <Route path="instalar" element={<Instalar />} />
+                    {/* Redirecciones legacy: rutas antiguas → nuevas agrupadas */}
+                    <Route path="consolidado" element={<PlanGuard feature="consolidated"><Resumen /></PlanGuard>} />
+                    <Route path="libro-diario" element={<PlanGuard feature="journal"><Contabilidad /></PlanGuard>} />
+                    <Route path="libro-mayor" element={<PlanGuard feature="ledger"><Contabilidad /></PlanGuard>} />
+                    <Route path="balance" element={<PlanGuard feature="balance"><Contabilidad /></PlanGuard>} />
+                    <Route path="resultados" element={<PlanGuard feature="incomeStatement"><Contabilidad /></PlanGuard>} />
+                    <Route path="enciclopedia" element={<Aprender />} />
+                    <Route path="recomendaciones" element={<Aprender />} />
+                    <Route path="manual" element={<Aprender />} />
+                    <Route path="cuenta" element={<Ajustes />} />
+                    <Route path="configuracion" element={<Ajustes />} />
+                  </Route>
+                  <Route path="*" element={<NotFound />} />
+                </Routes>
+              </Suspense>
+            </Router>
+          </NotificationProvider>
+          </WalletProvider>
+        </TooltipProvider>
+      </ThemeProvider>
+    </QueryClientProvider>
+  </HelmetProvider>
 );
 
 export default App;

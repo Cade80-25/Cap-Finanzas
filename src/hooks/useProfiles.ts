@@ -123,7 +123,7 @@ export function useProfiles() {
               localStorage.removeItem(`cap-finanzas-journal-${profileId}-${w.id}`);
             });
           }
-        } catch {}
+        } catch { /* ignore corrupt wallet data */ }
         localStorage.removeItem(walletsKey);
       }
 

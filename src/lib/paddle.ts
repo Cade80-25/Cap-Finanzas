@@ -4,7 +4,10 @@ const clientToken = import.meta.env.VITE_PAYMENTS_CLIENT_TOKEN;
 
 declare global {
   interface Window {
-    Paddle: any;
+    Paddle: {
+      Environment: { set: (env: string) => void };
+      Initialize: (opts: { token: string }) => void;
+    } | undefined;
   }
 }
 

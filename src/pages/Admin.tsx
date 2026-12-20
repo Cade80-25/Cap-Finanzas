@@ -64,7 +64,7 @@ export default function Admin() {
       setOrders(data.orders);
       setLicenses(data.licenses);
       setAuthenticated(true);
-    } catch (err: any) {
+    } catch (err) {
       setError(err.message || "Error al conectar");
     } finally {
       setLoading(false);

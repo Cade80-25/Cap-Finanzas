@@ -28,6 +28,7 @@ import {
   User,
   Search,
 } from "lucide-react";
+import type { LucideIcon } from "lucide-react";
 
 interface SearchItem {
   id: string;
@@ -35,7 +36,7 @@ interface SearchItem {
   description: string;
   category: string;
   path: string;
-  icon: any;
+  icon: LucideIcon;
   date?: string;
   location?: string;
   keywords: string[];

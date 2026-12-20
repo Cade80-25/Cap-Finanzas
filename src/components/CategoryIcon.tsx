@@ -140,7 +140,8 @@ export function CategoryIcon({ icon, id, className = "h-4 w-4" }: CategoryIconPr
     sane.length > 0 &&
     sane.length <= 8 &&
     !/[\uFFFD\ufffd]/.test(sane) &&
-    /[\u{1F300}-\u{1FAFF}\u{2600}-\u{27BF}\u{2190}-\u{21FF}\u{2B00}-\u{2BFF}\u{FE0F}\u200D]|\p{Emoji_Presentation}/u.test(sane);
+    (/[\u{1F300}-\u{1FAFF}\u{2600}-\u{27BF}\u{2190}-\u{21FF}\u{2B00}-\u{2BFF}\u200D]|\p{Emoji_Presentation}/u.test(sane) ||
+      /[\u{FE0F}]/u.test(sane));
 
   if (sane && looksLikeEmoji) {
     return <span className={className} aria-hidden="true">{sane}</span>;

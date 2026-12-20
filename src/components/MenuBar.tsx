@@ -92,7 +92,8 @@ export default function MenuBar({ onSearchClick, onToggleSidebar, sidebarVisible
   const isMobile = useIsMobile();
   const [themeVariant, setThemeVariant] = useState(() => localStorage.getItem("cap-finanzas-theme-variant") || "light");
   const isElectron =
-    typeof window !== "undefined" && typeof (window as any).electron !== "undefined";
+    typeof window !== "undefined" &&
+    typeof (window as unknown as { electron?: unknown }).electron !== "undefined";
   const [nativeMenuVisible, setNativeMenuVisible] = useState(false);
   const [purchaseOpen, setPurchaseOpen] = useState(false);
   const [activationOpen, setActivationOpen] = useState(false);
@@ -131,7 +132,11 @@ export default function MenuBar({ onSearchClick, onToggleSidebar, sidebarVisible
   const handleNativeMenuToggle = (visible: boolean) => {
     setNativeMenuVisible(visible);
     try {
-      (window as any).electron?.setNativeMenuVisible?.(visible);
+      (
+        window as unknown as {
+          electron?: { setNativeMenuVisible?: (visible: boolean) => void };
+        }
+      ).electron?.setNativeMenuVisible?.(visible);
     } catch { /* ignore */ }
   };
 
@@ -416,15 +421,15 @@ export default function MenuBar({ onSearchClick, onToggleSidebar, sidebarVisible
                   Escritorio
                 </MenubarSubTrigger>
                 <MenubarSubContent>
-                  <MenubarItem onClick={() => window.open("https://github.com/Cade80-25/cap-finanzas/releases/latest", "_blank")}>
+                  <MenubarItem onClick={() => window.open("https://capfinanzas.com/Cap-Finanzas-Setup-1.1.91.exe", "_blank")}>
                     <Monitor className="mr-2 h-4 w-4" />
                     Windows (.exe)
                   </MenubarItem>
-                  <MenubarItem onClick={() => window.open("https://github.com/Cade80-25/cap-finanzas/releases/latest", "_blank")}>
+                  <MenubarItem onClick={() => window.open("https://capfinanzas.com/Cap-Finanzas-Setup-1.1.91.exe", "_blank")}>
                     <Apple className="mr-2 h-4 w-4" />
                     macOS (.dmg)
                   </MenubarItem>
-                  <MenubarItem onClick={() => window.open("https://github.com/Cade80-25/cap-finanzas/releases/latest", "_blank")}>
+                  <MenubarItem onClick={() => window.open("https://capfinanzas.com/Cap-Finanzas-Setup-1.1.91.exe", "_blank")}>
                     <Laptop className="mr-2 h-4 w-4" />
                     Linux (.AppImage)
                   </MenubarItem>
