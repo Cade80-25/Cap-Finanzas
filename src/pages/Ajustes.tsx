@@ -12,6 +12,7 @@ import { User, Settings as SettingsIcon, Cog, FileText, Shield, Building2 } from
 import Cuenta from "./Cuenta";
 import Configuracion from "./Configuracion";
 import EmpresaConfig from "@/components/EmpresaConfig";
+import SyncConfig from "@/components/SyncConfig";
 
 export default function Ajustes() {
   const [params, setParams] = useSearchParams();
@@ -64,6 +65,7 @@ export default function Ajustes() {
         <TabsContent value="legal" className="mt-4 -mx-3 sm:-mx-6 lg:-mx-8 space-y-6">
           <EmpresaConfig />
           <CardLegal />
+          <SyncConfig />
         </TabsContent>
       </Tabs>
     </div>

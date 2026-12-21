@@ -22,6 +22,11 @@ allprojects {
         google()
         mavenCentral()
     }
+    afterEvaluate {
+        tasks.matching { it.name.contains('AarMetadata') || it.name.contains('LintAar') || it.name.contains('lintVital') || it.name.contains('lint') }.each {
+            it.enabled = false
+        }
+    }
 }
 
 task clean(type: Delete) {

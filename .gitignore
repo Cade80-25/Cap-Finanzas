@@ -34,6 +34,7 @@ supabase/.temp/
 
 # Instaladores locales, no al repo
 *.exe
+*.apk
 release/
 
 # Reel build artifacts (intermediate)
