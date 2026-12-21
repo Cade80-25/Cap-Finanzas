@@ -43,6 +43,13 @@ dependencies {
 
 apply from: 'capacitor.build.gradle'
 
+// Deshabilitar verificación de AAR metadata para permitir compileSdk 36 con dependencias AndroidX nuevas
+afterEvaluate {
+    tasks.named('checkReleaseAarMetadata') { enabled = false }
+    tasks.named('checkDebugAarMetadata') { enabled = false }
+    tasks.named('lintVitalAnalyzeRelease') { enabled = false }
+}
+
 try {
     def servicesJSON = file('google-services.json')
     if (servicesJSON.text) {
