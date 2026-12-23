@@ -340,7 +340,7 @@ export default function SyncConfig() {
                   Requiere Android 8+ y licencia activa.
                 </p>
                 <a
-                  href="https://capfinanzas.com/downloads/Cap-Finanzas-Android.apk"
+                  href="https://github.com/Cade80-25/Cap-Finanzas/releases/download/v1.2.0/app-release-unsigned.apk"
                   target="_blank"
                   rel="noopener noreferrer"
                 >
@@ -350,7 +350,7 @@ export default function SyncConfig() {
                   </Button>
                 </a>
                 <p className="text-xs text-muted-foreground">
-                  El APK se descarga directamente desde capfinanzas.com.
+                  El APK se descarga directamente desde GitHub Releases.
                   Asegúrate de tener activada la opción
                   <code className="px-1 bg-muted rounded">Instalar apps desconocidas</code>
                   en tu Android.

@@ -49,15 +49,15 @@ import CualidadesSection from "@/components/CualidadesSection";
 import { useLicense } from "@/hooks/useLicense";
 import { supabase } from "@/integrations/supabase/client";
 
-// Enlaces de descarga directa desde capfinanzas.com (no GitHub — solo nosotros lo sabemos)
-const DL_BASE = "https://capfinanzas.com";
+// Enlaces de descarga directa desde GitHub Releases (estables y funcionan)
+const DL_BASE = "https://github.com/Cade80-25/Cap-Finanzas/releases/download/v1.2.0";
 const UTM = "?utm_source=landing&utm_medium=web&utm_campaign=launch";
 
 const downloads = {
-  windows: `${DL_BASE}/Cap-Finanzas-Setup-1.1.91.exe${UTM}`,
-  mac: `${DL_BASE}/Cap-Finanzas-Setup-1.1.91.dmg${UTM}`,
-  linux: `${DL_BASE}/Cap-Finanzas-Setup-1.1.91.AppImage${UTM}`,
-  android: `${DL_BASE}/downloads/Cap-Finanzas-Android.apk${UTM}`,
+  windows: `${DL_BASE}/Cap-Finanzas-Setup-1.2.0.exe${UTM}`,
+  mac: `${DL_BASE}/Cap-Finanzas-Setup-1.2.0.dmg${UTM}`,
+  linux: `${DL_BASE}/Cap-Finanzas-1.2.0.AppImage${UTM}`,
+  android: `${DL_BASE}/app-release-unsigned.apk${UTM}`,
 };
 
 const testimonios = [
