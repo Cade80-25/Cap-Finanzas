@@ -328,6 +328,36 @@ export default function SyncConfig() {
               </Card>
             )}
 
+            {/* Descarga APK para Android */}
+            <Card>
+              <CardHeader className="flex items-center gap-2">
+                <Download className="h-5 w-5 text-primary" />
+                <CardTitle>Descargar Cap Finanzas para Android</CardTitle>
+              </CardHeader>
+              <CardContent className="space-y-4">
+                <p className="text-sm text-muted-foreground">
+                  Descarga la app en tu celular para sincronizar con esta computadora.
+                  Requiere Android 8+ y licencia activa.
+                </p>
+                <a
+                  href="https://capfinanzas.com/downloads/Cap-Finanzas-Android.apk"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                >
+                  <Button className="w-full">
+                    <Download className="h-4 w-4 mr-2" />
+                    Descargar APK para Android
+                  </Button>
+                </a>
+                <p className="text-xs text-muted-foreground">
+                  El APK se descarga directamente desde capfinanzas.com.
+                  Asegúrate de tener activada la opción
+                  <code className="px-1 bg-muted rounded">Instalar apps desconocidas</code>
+                  en tu Android.
+                </p>
+              </CardContent>
+            </Card>
+
             {/* Mensaje de estado */}
             {message && (
               <div
