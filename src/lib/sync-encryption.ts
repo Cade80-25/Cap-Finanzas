@@ -111,6 +111,7 @@ export async function decryptSyncData(
  * No guarda el código de licencia (solo los datos cifrados).
  */
 export function storeEncryptedSyncData(encryptedBase64: string): void {
+  if (typeof window === "undefined") return;
   try {
     localStorage.setItem(SYNC_STORAGE_KEY, encryptedBase64);
     localStorage.setItem(
@@ -126,6 +127,7 @@ export function storeEncryptedSyncData(encryptedBase64: string): void {
  * Recupera los datos cifrados almacenados localmente.
  */
 export function getStoredEncryptedSyncData(): string | null {
+  if (typeof window === "undefined") return null;
   try {
     return localStorage.getItem(SYNC_STORAGE_KEY);
   } catch {
@@ -139,6 +141,7 @@ export function getStoredEncryptedSyncData(): string | null {
 export function getStoredSyncMeta(): {
   updated_at: string | null;
 } | null {
+  if (typeof window === "undefined") return null;
   try {
     const raw = localStorage.getItem(SYNC_META_KEY);
     return raw ? (JSON.parse(raw) as { updated_at: string | null }) : null;
@@ -151,6 +154,7 @@ export function getStoredSyncMeta(): {
  * Limpia los datos de sincronización locales.
  */
 export function clearStoredSyncData(): void {
+  if (typeof window === "undefined") return;
   try {
     localStorage.removeItem(SYNC_STORAGE_KEY);
     localStorage.removeItem(SYNC_META_KEY);

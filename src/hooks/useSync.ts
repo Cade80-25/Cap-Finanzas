@@ -65,6 +65,7 @@ export interface SyncResult {
  * que contienen datos del usuario.
  */
 function discoverCapFinanzasKeys(): string[] {
+  if (typeof window === "undefined") return [];
   const keys: string[] = [];
   try {
     for (let i = 0; i < localStorage.length; i++) {
@@ -93,6 +94,7 @@ function discoverCapFinanzasKeys(): string[] {
  * Exporta todos los datos del usuario desde localStorage a un objeto JSON.
  */
 function exportAllData(): Record<string, unknown> {
+  if (typeof window === "undefined") return {};
   const data: Record<string, unknown> = {};
   const keys = discoverCapFinanzasKeys();
   for (const key of keys) {
@@ -114,6 +116,7 @@ function exportAllData(): Record<string, unknown> {
  * Sobrescribe las claves existentes.
  */
 function importAllData(data: Record<string, unknown>): void {
+  if (typeof window === "undefined") return;
   for (const [key, value] of Object.entries(data)) {
     if (value === null) {
       localStorage.removeItem(key);
