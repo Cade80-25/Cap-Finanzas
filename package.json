@@ -98,7 +98,8 @@
     "shell-quote": "^1.8.2",
     "tar": "^8.1.0",
     "glob": "^11.0.1",
-    "unzipper": "^0.12.5"
+    "unzipper": "^0.12.5",
+    "semver": "^7.8.6"
   },
   "devDependencies": {
     "@eslint/js": "^9.32.0",
