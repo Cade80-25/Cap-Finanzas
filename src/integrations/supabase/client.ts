@@ -11,12 +11,16 @@ const envKey = import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY;
 const SUPABASE_PUBLISHABLE_KEY =
   envKey && envKey.startsWith('sb_publishable_') ? envKey : LEGACY_KEY_FALLBACK;
 
+// SSR-safe: localStorage solo existe en el navegador. Durante la importación
+// del módulo (SSR, prerender, pruebas) window no está definido, por lo que
+// no accedemos a localStorage aquí; Supabase usará su valor por defecto.
+const authStorage = typeof window !== "undefined" ? localStorage : undefined;
+
 // Import the supabase client like this:
 // import { supabase } from "@/integrations/supabase/client";
-
 export const supabase = createClient<Database>(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY, {
   auth: {
-    storage: localStorage,
+    storage: authStorage,
     persistSession: true,
     autoRefreshToken: true,
   }
