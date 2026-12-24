@@ -161,7 +161,7 @@ export default function TerminosDescarga() {
           <div className="pt-4">
             <Button
               onClick={() => {
-                window.location.href = "/downloads/Cap-Finanzas-Setup.exe";
+                window.location.href = "https://github.com/Cade80-25/Cap-Finanzas/releases/download/v1.2.0/Cap-Finanzas-Setup-1.2.0.exe";
               }}
               disabled={!aceptado}
               className="w-full py-4 flex items-center justify-center gap-2"

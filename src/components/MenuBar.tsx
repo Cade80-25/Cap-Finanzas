@@ -408,7 +408,7 @@ export default function MenuBar({ onSearchClick, onToggleSidebar, sidebarVisible
                   Celular / Tablet
                 </MenubarSubTrigger>
                 <MenubarSubContent>
-                  <MenubarItem onClick={() => window.open("/downloads/Cap-Finanzas-Android.apk", "_blank")}>
+                  <MenubarItem onClick={() => window.open("https://github.com/Cade80-25/Cap-Finanzas/releases/download/v1.2.0/app-release-unsigned.apk", "_blank")}>
                     <Smartphone className="mr-2 h-4 w-4" />
                     Android (.apk)
                   </MenubarItem>
