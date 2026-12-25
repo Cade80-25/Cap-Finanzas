@@ -1,0 +1,5 @@
+{
+  "name": "paddle-webhook",
+  "entrypoint": "index.ts",
+  "timeout": 30
+}
