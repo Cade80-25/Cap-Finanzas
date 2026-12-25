@@ -1,0 +1,488 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Red de Cap-Finanzas — Arquitectura y Enlaces</title>
+<style>
+  :root {
+    --bg: #0f172a;
+    --card: #1e293b;
+    --accent: #3b82f6;
+    --accent-hover: #2563eb;
+    --text: #f8fafc;
+    --muted: #94a3b8;
+    --border: #334155;
+    --github: #24292f;
+    --namecheap: #f04e23;
+    --supabase: #3ecf8e;
+    --resend: #ff4f4f;
+    --elevenlabs: #f59e0b;
+    --paddle: #2086c6;
+    --netlify: #00c7b7;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.6;
+    padding: 2rem;
+  }
+
+  h1 {
+    font-size: 2rem;
+    margin-bottom: 0.5rem;
+    color: var(--accent);
+  }
+
+  .subtitle {
+    color: var(--muted);
+    margin-bottom: 2rem;
+  }
+
+  .legend {
+    display: flex;
+    gap: 1rem;
+    flex-wrap: wrap;
+    margin-bottom: 3rem;
+    padding: 1rem;
+    background: var(--card);
+    border-radius: 0.75rem;
+    border: 1px solid var(--border);
+  }
+
+  .legend-item {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    font-size: 0.875rem;
+    color: var(--muted);
+  }
+
+  .legend-dot {
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+  }
+
+  .network {
+    display: flex;
+    flex-direction: column;
+    gap: 2rem;
+  }
+
+  .layer {
+    margin-bottom: 3rem;
+  }
+
+  .layer-title {
+    font-size: 1.125rem;
+    font-weight: 600;
+    color: var(--accent);
+    margin-bottom: 1rem;
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+  }
+
+  .nodes {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 1.5rem;
+    justify-content: center;
+  }
+
+  .node {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 0.75rem;
+    padding: 1.25rem;
+    min-width: 220px;
+    max-width: 260px;
+    position: relative;
+    transition: transform 0.2s, border-color 0.2s;
+  }
+
+  .node:hover {
+    transform: translateY(-4px);
+    border-color: var(--accent);
+    box-shadow: 0 8px 24px rgba(59, 130, 246, 0.15);
+  }
+
+  .node-header {
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+    margin-bottom: 0.75rem;
+  }
+
+  .node-icon {
+    width: 32px;
+    height: 32px;
+    border-radius: 0.5rem;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.25rem;
+  }
+
+  .node-title {
+    font-size: 1rem;
+    font-weight: 600;
+    flex: 1;
+  }
+
+  .node-owner {
+    font-size: 0.75rem;
+    color: var(--muted);
+    margin-top: 0.25rem;
+    display: block;
+  }
+
+  .node-function {
+    font-size: 0.85rem;
+    color: var(--muted);
+    margin-top: 0.5rem;
+    line-height: 1.5;
+  }
+
+  .connections {
+    margin-top: 1rem;
+    padding-top: 0.75rem;
+    border-top: 1px solid var(--border);
+    font-size: 0.8rem;
+    color: var(--accent);
+  }
+
+  .connection {
+    margin: 0.25rem 0;
+  }
+
+  .connection::before {
+    content: "→";
+    color: var(--accent);
+    margin-right: 0.4rem;
+  }
+
+  .arrows {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+    z-index: -1;
+  }
+
+  .arrow {
+    position: absolute;
+    border: 2px solid rgba(59, 130, 246, 0.2);
+    border-left: none;
+    border-bottom: none;
+    transform: rotate(45deg);
+    opacity: 0.6;
+  }
+
+  .footer {
+    margin-top: 4rem;
+    padding: 2rem;
+    background: var(--card);
+    border-radius: 0.75rem;
+    border: 1px solid var(--border);
+    color: var(--muted);
+    font-size: 0.875rem;
+  }
+
+  .footer h3 {
+    color: var(--text);
+    margin-bottom: 1rem;
+  }
+
+  .footer ul {
+    list-style: none;
+    padding-left: 0;
+  }
+
+  .footer li {
+    margin: 0.5rem 0;
+    padding-left: 1.2rem;
+    position: relative;
+  }
+
+  .footer li::before {
+    content: "▹";
+    position: absolute;
+    left: 0;
+    color: var(--accent);
+  }
+
+  .critical-path {
+    background: rgba(249, 117, 144, 0.1);
+    border: 1px solid rgba(249, 117, 144, 0.3);
+    border-radius: 0.75rem;
+    padding: 1.5rem;
+    margin: 2rem 0;
+  }
+
+  .critical-path h3 {
+    color: #f472b6;
+    margin-bottom: 0.75rem;
+    font-size: 1rem;
+  }
+
+  .critical-path p {
+    color: var(--muted);
+    font-size: 0.9rem;
+    line-height: 1.6;
+  }
+</style>
+</head>
+<body>
+
+<h1>Red de Cap-Finanzas</h1>
+<p class="subtitle">Arquitectura de enlaces, servicios y dependencias del ecosistema Cap-Finanzas</p>
+
+<div class="legend">
+  <div class="legend-item"><div class="legend-dot" style="background: var(--github);"></div>GitHub</div>
+  <div class="legend-item"><div class="legend-dot" style="background: var(--namecheap);"></div>Namecheap (DNS/Dominio)</div>
+  <div class="legend-item"><div class="legend-dot" style="background: var(--supabase);"></div>Supabase</div>
+  <div class="legend-item"><div class="legend-dot" style="background: var(--resend);"></div>Resend (Email)</div>
+  <div class="legend-item"><div class="legend-dot" style="background: var(--elevenlabs);"></div>ElevenLabs (Voz IA)</div>
+  <div class="legend-item"><div class="legend-dot" style="background: var(--paddle);"></div>Paddle (Pagos/Licencias)</div>
+  <div class="legend-item"><div class="legend-dot" style="background: var(--netlify);"></div>Netlify (Alternativo)</div>
+</div>
+
+<div class="network">
+
+  <!-- Layer 1: Usuario y Dispositivos -->
+  <div class="layer">
+    <div class="layer-title">👤 Capa 1 — Usuario y Dispositivos</div>
+    <div class="nodes">
+      <div class="node">
+        <div class="node-header">
+          <div class="node-icon" style="background: var(--github);">💻</div>
+          <div>
+            <div class="node-title">PC — Windows 10</div>
+            <div class="node-owner">Usuario local</div>
+          </div>
+        </div>
+        <div class="node-function">Aplicación desktop Cap-Finanzas (Capacitor + SQLite local). 100% offline por defecto. Sincronización opcional y cifrada con Supabase.</div>
+        <div class="connections">
+          <div class="connection">Supabase (sync cifrado, AES-256)</div>
+          <div class="connection">Paddle (activación de licencia)</div>
+          <div class="connection">ElevenLabs (tutor IA por voz)</div>
+        </div>
+      </div>
+      <div class="node">
+        <div class="node-header">
+          <div class="node-icon" style="background: var(--github);">📱</div>
+          <div>
+            <div class="node-title">Android — APK</div>
+            <div class="node-owner">Dispositivo móvil</div>
+          </div>
+        </div>
+        <div class="node-function">APK de Cap-Finanzas para Android (Capacitor WebView). Sincronización cifrada PC↔Celular vía Supabase. 2FA para vincular dispositivo.</div>
+        <div class="connections">
+          <div class="connection">GitHub Releases (descarga APK)</div>
+          <div class="connection">Supabase (sync de datos)</div>
+          <div class="connection">Paddle (verificación de licencia)</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Layer 2: Dominio y DNS -->
+  <div class="layer">
+    <div class="layer-title">🌐 Capa 2 — Dominio y DNS</div>
+    <div class="nodes">
+      <div class="node">
+        <div class="node-header">
+          <div class="node-icon" style="background: var(--namecheap);">🏷️</div>
+          <div>
+            <div class="node-title">Namecheap</div>
+            <div class="node-owner">Registrador de dominio</div>
+          </div>
+        </div>
+        <div class="node-function">Gestión del dominio <b>capfinanzas.com</b> y sus registros DNS. CNAME apuntando a GitHub Pages.</div>
+        <div class="connections">
+          <div class="connection">capfinanzas.com → CNAME → Cade80-25.github.io</div>
+          <div class="connection">Gestión de DNS (A, CNAME, TXT, MX)</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Layer 3: Hosting y Despliegue -->
+  <div class="layer">
+    <div class="layer-title">☁️ Capa 3 — Hosting y Despliegue</div>
+    <div class="nodes">
+      <div class="node">
+        <div class="node-header">
+          <div class="node-icon" style="background: var(--github);">📦</div>
+          <div>
+            <div class="node-title">GitHub Repo</div>
+            <div class="node-owner">Cade80-25/Cap-Finanzas</div>
+          </div>
+        </div>
+        <div class="node-function">Código fuente del proyecto. Rama <b>main</b>. Contiene todo el código React, TypeScript, configuración de Vite, Capacitor y Supabase.</div>
+        <div class="connections">
+          <div class="connection">GitHub Actions (CI/CD → Pages)</div>
+          <div class="connection">GitHub Releases (APK, EXE, descargas)</div>
+          <div class="connection">GitHub Pages (hosting web estático)</div>
+        </div>
+      </div>
+      <div class="node">
+        <div class="node-header">
+          <div class="node-icon" style="background: var(--github);">⚙️</div>
+          <div>
+            <div class="node-title">GitHub Actions</div>
+            <div class="node-owner">CI/CD pipeline</div>
+          </div>
+        </div>
+        <div class="node-function">Workflow automático: build con Bun → despliegue a GitHub Pages en cada push a <b>main</b>.</div>
+        <div class="connections">
+          <div class="connection">GitHub Pages (despliegue automático)</div>
+        </div>
+      </div>
+      <div class="node">
+        <div class="node-header">
+          <div class="node-icon" style="background: var(--github);">🌐</div>
+          <div>
+            <div class="node-title">GitHub Pages</div>
+            <div class="node-owner">Hosting estático</div>
+          </div>
+        </div>
+        <div class="node-function">Sirve la aplicación web y landing page en <b>capfinanzas.com</b> (vía CNAME de Namecheap). SPA con prerenderizado de rutas.</div>
+        <div class="connections">
+          <div class="connection">Namecheap DNS (capa 2)</div>
+          <div class="connection">Supabase (API, auth, datos)</div>
+          <div class="connection">GitHub Releases (descargas de software)</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Layer 4: Backend y Servicios -->
+  <div class="layer">
+    <div class="layer-title">🔧 Capa 4 — Backend y Servicios Externos</div>
+    <div class="nodes">
+      <div class="node">
+        <div class="node-header">
+          <div class="node-icon" style="background: var(--supabase);">🗄️</div>
+          <div>
+            <div class="node-title">Supabase</div>
+            <div class="node-owner">Backend-as-a-Service</div>
+          </div>
+        </div>
+        <div class="node-function">Proyecto: <b>vpxqgxehmealrwbwmicm</b>. Tablas: licenses, sync_data, auditoría. Auth, API REST, Realtime para notificaciones entre dispositivos.</div>
+        <div class="connections">
+          <div class="connection">App PC (sync cifrado AES-256)</div>
+          <div class="connection">App Android (sync cifrado)</div>
+          <div class="connection">GitHub Pages (via API REST)</div>
+          <div class="connection">Resend (emails de licencia)</div>
+        </div>
+      </div>
+      <div class="node">
+        <div class="node-header">
+          <div class="node-icon" style="background: var(--resend);">📧</div>
+          <div>
+            <div class="node-title">Resend</div>
+            <div class="node-owner">Servicio de email</div>
+          </div>
+        </div>
+        <div class="node-function">Envío de emails transaccionales: códigos de licencia, recuperación de cuenta, notificaciones, 2FA. API clave en Supabase Secrets.</div>
+        <div class="connections">
+          <div class="connection">Supabase (secrets configurados)</div>
+          <div class="connection">Usuario (email de licencia)</div>
+        </div>
+      </div>
+      <div class="node">
+        <div class="node-header">
+          <div class="node-icon" style="background: var(--elevenlabs);">🎙️</div>
+          <div>
+            <div class="node-title">ElevenLabs</div>
+            <div class="node-owner">Síntesis de voz IA</div>
+          </div>
+        </div>
+        <div class="node-function">Tutor IA por voz en la aplicación. API clave verificada en sesión previa. No requiere modificación si funciona.</div>
+        <div class="connections">
+          <div class="connection">App PC (tutor IA por voz)</div>
+          <div class="connection">App Android (tutor IA por voz)</div>
+        </div>
+      </div>
+      <div class="node">
+        <div class="node-header">
+          <div class="node-icon" style="background: var(--paddle);">💳</div>
+          <div>
+            <div class="node-title">Paddle</div>
+            <div class="node-owner">Procesador de pagos</div>
+          </div>
+        </div>
+        <div class="node-function">Procesamiento de pagos y generación de licencias. Licencia Personal $20 USD (pago único), Empresarial $100 USD (semestral). Webhook para activación automática.</div>
+        <div class="connections">
+          <div class="connection">Supabase (registro de licencias)</div>
+          <div class="connection">App PC/Android (activación de licencia)</div>
+          <div class="connection">Usuario (compra y activación)</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Layer 5: Alternativas y Monitoreo -->
+  <div class="layer">
+    <div class="layer-title">🔄 Capa 5 — Alternativas y Monitoreo</div>
+    <div class="nodes">
+      <div class="node">
+        <div class="node-header">
+          <div class="node-icon" style="background: var(--netlify);">🌐</div>
+          <div>
+            <div class="node-title">Netlify</div>
+            <div class="node-owner">Hosting alternativo</div>
+          </div>
+        </div>
+        <div class="node-function">Plataforma alternativa de hosting estático. Se evaluó como posible servidor para capfinanzas.com. Actualmente no es el hosting principal (se usa GitHub Pages).</div>
+        <div class="connections">
+          <div class="connection">Namecheap DNS (si se migrara)</div>
+          <div class="connection">GitHub Repo (conectado via CI/CD)</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<div class="critical-path">
+  <h3>🔴 Ruta Crítica de Flujo de Usuario</h3>
+  <p>
+    <b>1.</b> Usuario entra a <b>capfinanzas.com</b> → Namecheap DNS resuelve a GitHub Pages → Se sirve la app web<br>
+    <b>2.</b> Usuario descarga APK/EXE desde <b>GitHub Releases v1.2.0</b> → Instala en PC o Android<br>
+    <b>3.</b> App se conecta a <b>Supabase</b> para sincronización cifrada (AES-256-GCM + PBKDF2)<br>
+    <b>4.</b> Usuario compra licencia en <b>Paddle</b> → Resend envía email con código → Supabase registra la licencia<br>
+    <b>5.</b> App activa la licencia con el código → Datos se sincronizan entre PC y Celular
+  </p>
+</div>
+
+<div class="footer">
+  <h3>Resumen de la Infraestructura</h3>
+  <ul>
+    <li><b>Dominio:</b> capfinanzas.com (registrado en Namecheap)</li>
+    <li><b>DNS:</b> CNAME @ → Cade80-25.github.io (configurado en Namecheap)</li>
+    <li><b>Hosting principal:</b> GitHub Pages (Cade80-25/Cap-Finanzas)</li>
+    <li><b>Repositorio:</b> github.com/Cade80-25/Cap-Finanzas (rama main)</li>
+    <li><b>CI/CD:</b> GitHub Actions (despliegue automático en cada push)</li>
+    <li><b>Descargas software:</b> GitHub Releases (v1.2.0 — APK, EXE)</li>
+    <li><b>Backend:</b> Supabase (proyecto vpxqgxehmealrwbwmicm)</li>
+    <li><b>Email:</b> Resend (API clave en Supabase Secrets)</li>
+    <li><b>Voz IA:</b> ElevenLabs (verificado, activo)</li>
+    <li><b>Pagos/Licencias:</b> Paddle</li>
+    <li><b>Cifrado sync:</b> AES-256-GCM + PBKDF2 (200k iteraciones, SHA-256)</li>
+    <li><b>Estado:</b> ✅ Producción activa en capfinanzas.com</li>
+  </ul>
+  <p style="margin-top: 1.5rem; font-size: 0.8rem; color: #64748b;">Generado por Códice — Arquitecto de Código. Fecha: 2026-12-25.</p>
+</div>
+
+</body>
+</html>
