@@ -1,4 +1,4 @@
-const CACHE_NAME = 'cap-finanzas-v3';
+const CACHE_NAME = 'cap-finanzas-v4';
 
 const PRECACHE_URLS = [
   '/',

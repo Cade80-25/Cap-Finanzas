@@ -1,3 +1,4 @@
+import { ErrorBoundary } from "@/components/ErrorBoundary";
 import { Toaster } from "@/components/ui/toaster";
 import { HelmetProvider } from "react-helmet-async";
 import { PlanGuard } from "@/components/PlanGuard";
@@ -134,7 +135,8 @@ const App = () => (
           <NotificationProvider>
             <Toaster />
             <Sonner />
-            <Router>
+            <ErrorBoundary fallback={<div className="flex items-center justify-center min-h-[40vh] text-center p-6"><div className="max-w-md text-center space-y-3"><h2 className="text-xl font-semibold">Algo salió mal</h2><p className="text-sm text-muted-foreground">La aplicación encontró un error inesperado. Refrescá la página para continuar.</p><button className="px-4 py-2 rounded-md bg-primary text-primary-foreground text-sm" onClick={() => window.location.reload()}>Reintentar</button></div></div>}>
+              <Router>
               <Suspense fallback={<PageFallback />}>
                 <Routes>
                   {/* Landing page y rutas públicas */}
@@ -220,6 +222,7 @@ const App = () => (
                 </Routes>
               </Suspense>
             </Router>
+          </ErrorBoundary>
           </NotificationProvider>
           </WalletProvider>
         </TooltipProvider>
