@@ -1,7 +1,7 @@
 {
   "name": "Cap-Finanzas",
   "private": true,
-  "version": "1.2.0",
+  "version": "1.2.1",
   "type": "module",
   "main": "electron/main.cjs",
   "description": "Aplicación de finanzas personales y contabilidad",
@@ -171,7 +171,8 @@
       "provider": "github",
       "owner": "Cade80-25",
       "repo": "Cap-Finanzas",
-      "private": false
+      "private": false,
+      "releaseType": "release"
     }
   }
 }
